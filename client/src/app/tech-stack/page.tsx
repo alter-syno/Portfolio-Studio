@@ -9,6 +9,11 @@ export const metadata: Metadata = {
   description:
     "Languages, frameworks, databases, cloud platforms, developer tools, and AI workflows used by Jhon Ladines.",
   alternates: { canonical: "/tech-stack" },
+  icons: {
+    icon: [{ url: "/icons/tech-stack.png", type: "image/png" }],
+    shortcut: ["/icons/tech-stack.png"],
+    apple: [{ url: "/icons/tech-stack.png", type: "image/png" }],
+  },
   openGraph: {
     title: "Tech Stack — Jhon Ladines",
     description:

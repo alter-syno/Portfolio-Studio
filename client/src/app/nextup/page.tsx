@@ -10,6 +10,11 @@ export const metadata: Metadata = {
   description:
     "January 2027 learning track: studying Go and Rust for systems programming, concurrency, and compiled backend tooling.",
   alternates: { canonical: "/nextup" },
+  icons: {
+    icon: [{ url: "/icons/nextup.png", type: "image/png" }],
+    shortcut: ["/icons/nextup.png"],
+    apple: [{ url: "/icons/nextup.png", type: "image/png" }],
+  },
   openGraph: {
     title: "Next Up — Rust & Go | Jhon Ladines",
     description:

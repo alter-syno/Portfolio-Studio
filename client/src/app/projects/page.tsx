@@ -8,6 +8,11 @@ export const metadata: Metadata = {
   description:
     "Side projects, MCP server tools, AI experiments, and open-source work by Jhon Ladines.",
   alternates: { canonical: "/projects" },
+  icons: {
+    icon: [{ url: "/icons/projects.svg", type: "image/svg+xml" }],
+    shortcut: ["/icons/projects.svg"],
+    apple: [{ url: "/icons/projects.svg", type: "image/svg+xml" }],
+  },
   openGraph: {
     title: "Projects — Jhon Ladines",
     description: "Side projects, experiments, and open-source tools.",

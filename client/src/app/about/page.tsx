@@ -10,6 +10,11 @@ export async function generateMetadata(): Promise<Metadata> {
     title: "About",
     description: profile.aboutShortBio,
     alternates: { canonical: "/about" },
+    icons: {
+      icon: [{ url: "/icons/about.png", type: "image/png" }],
+      shortcut: ["/icons/about.png"],
+      apple: [{ url: "/icons/about.png", type: "image/png" }],
+    },
     openGraph: {
       title: `About — ${profile.fullName}`,
       description: profile.aboutShortBio,

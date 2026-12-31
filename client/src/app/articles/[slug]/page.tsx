@@ -28,6 +28,11 @@ export async function generateMetadata({
     description: article.description,
     keywords: article.tags,
     alternates: { canonical: `/articles/${article.slug}` },
+    icons: {
+      icon: [{ url: "/icons/articles.png", type: "image/png" }],
+      shortcut: ["/icons/articles.png"],
+      apple: [{ url: "/icons/articles.png", type: "image/png" }],
+    },
     openGraph: {
       type: "article",
       title: article.title,

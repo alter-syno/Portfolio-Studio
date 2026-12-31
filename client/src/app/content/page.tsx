@@ -9,6 +9,11 @@ export const metadata: Metadata = {
   description:
     "Technical articles, videos, benchmarks, and developer tutorials by Jhon Ladines.",
   alternates: { canonical: "/content" },
+  icons: {
+    icon: [{ url: "/icons/content.svg", type: "image/svg+xml" }],
+    shortcut: ["/icons/content.svg"],
+    apple: [{ url: "/icons/content.svg", type: "image/svg+xml" }],
+  },
   openGraph: {
     title: "Writing & Content — Jhon Ladines",
     description:

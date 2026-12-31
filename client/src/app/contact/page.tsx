@@ -14,6 +14,11 @@ export const metadata: Metadata = {
   description:
     "Get in touch with Jhon Ladines for freelance Agentic AI development, custom MCP servers, full-stack web apps, or open-source collaborations.",
   alternates: { canonical: "/contact" },
+  icons: {
+    icon: [{ url: "/icons/contact.png", type: "image/png" }],
+    shortcut: ["/icons/contact.png"],
+    apple: [{ url: "/icons/contact.png", type: "image/png" }],
+  },
 };
 
 export default async function ContactPage() {

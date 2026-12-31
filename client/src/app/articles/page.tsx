@@ -12,6 +12,11 @@ export const metadata: Metadata = {
   description:
     "Practical guides on Agentic AI coding, building MCP servers, reusable skills, MD planning, and safe database integrations.",
   alternates: { canonical: "/articles" },
+  icons: {
+    icon: [{ url: "/icons/articles.png", type: "image/png" }],
+    shortcut: ["/icons/articles.png"],
+    apple: [{ url: "/icons/articles.png", type: "image/png" }],
+  },
   openGraph: {
     title: "Articles — Agentic AI Coding | Jhon Ladines",
     description:
