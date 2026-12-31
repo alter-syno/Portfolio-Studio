@@ -24,7 +24,7 @@ export async function GET(req: Request) {
         permissions: session.permissions,
       },
     });
-    return NextResponse.json(res, { status: 200 });
+    return NextResponse.json({ data: res }, { status: 200 });
   } catch (err) {
     const msg =
       err instanceof Error
