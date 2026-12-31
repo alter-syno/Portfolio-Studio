@@ -22,6 +22,7 @@ pub mod repositories;
 #[path = "Repositories/AnalyticsRepository.rs"]
 pub mod analytics_repository;
 
+#[path = "Services"]
 pub mod services {
     #[path = "PortfolioService.rs"]
     pub mod portfolio_service;
@@ -37,6 +38,7 @@ pub mod services {
     pub use portfolio_service::{PortfolioService, ServiceError};
 }
 
+#[path = "Controllers"]
 pub mod controllers {
     #[path = "ResponseHelpers.rs"]
     pub mod response_helpers;
