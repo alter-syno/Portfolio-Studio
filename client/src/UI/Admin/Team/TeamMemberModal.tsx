@@ -24,6 +24,7 @@ export interface TeamMemberFormState {
 interface TeamMemberModalProps {
   open: boolean;
   editing: AdminRow | null;
+  isProtectedAccount?: boolean;
   roles: AdminRoleItem[];
   form: TeamMemberFormState;
   photoPreviewUrl: string | null;
@@ -37,6 +38,7 @@ interface TeamMemberModalProps {
 export function TeamMemberModal({
   open,
   editing,
+  isProtectedAccount = false,
   roles,
   form,
   photoPreviewUrl,
@@ -189,8 +191,9 @@ export function TeamMemberModal({
             </label>
             <select
               value={form.roleId}
+              disabled={isProtectedAccount}
               onChange={(e) => set("roleId", e.target.value)}
-              className="w-full rounded-[2px] border border-rule bg-paper px-3 py-2 font-mono text-[0.83rem] text-ink"
+              className="w-full rounded-[2px] border border-rule bg-paper px-3 py-2 font-mono text-[0.83rem] text-ink disabled:cursor-not-allowed disabled:opacity-60"
             >
               {roles.map((r) => (
                 <option key={r.id} value={r.id}>
@@ -248,14 +251,27 @@ export function TeamMemberModal({
           </div>
         ) : null}
 
-        <label className="mt-4 inline-flex cursor-pointer items-center gap-2 font-mono text-[0.8rem] text-ink">
+        <label
+          className={`mt-4 inline-flex items-center gap-2 font-mono text-[0.8rem] text-ink ${
+            isProtectedAccount
+              ? "cursor-not-allowed opacity-70"
+              : "cursor-pointer"
+          }`}
+        >
           <input
             type="checkbox"
-            checked={form.isActive}
+            checked={isProtectedAccount ? true : form.isActive}
+            disabled={isProtectedAccount}
             onChange={(e) => set("isActive", e.target.checked)}
           />
           Allow this person to sign in
         </label>
+        {isProtectedAccount ? (
+          <p className="mt-1.5 mb-0 font-mono text-[0.7rem] text-ink-muted">
+            Your active account and the primary Owner account cannot be paused
+            or downgraded.
+          </p>
+        ) : null}
       </div>
 
       <div className="relative z-[2] flex justify-end gap-3 border-t border-rule bg-paper-card px-6 py-3.5">

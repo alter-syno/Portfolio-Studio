@@ -129,3 +129,17 @@ pub struct AnalyticsSummary {
     pub countries: Vec<RankedMetric>,
     pub recent_visits: Vec<RecentVisit>,
 }
+
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct PublicAnalyticsSummary {
+    pub range: String,
+    pub total_pageviews: usize,
+    pub unique_visitors: usize,
+    pub total_sessions: usize,
+    pub bounce_rate: f64,
+    pub avg_views_per_session: f64,
+    pub series: Vec<TimeBucket>,
+    pub top_pages: Vec<RankedMetric>,
+    pub countries: Vec<RankedMetric>,
+}

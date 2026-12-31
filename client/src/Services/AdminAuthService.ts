@@ -16,6 +16,27 @@ import {
 export type { AuthenticatedAdmin };
 
 export class AdminAuthService {
+  private isSeededPrimaryAdmin(admin: {
+    username: string;
+    email: string;
+    createdById?: string | null;
+    role: { name: string };
+  }): boolean {
+    const seedUser = (process.env.SEED_ADMIN_USERNAME || "jhon")
+      .trim()
+      .toLowerCase();
+    const seedEmail = (
+      process.env.SEED_ADMIN_EMAIL || "contact@jhonladines.top"
+    )
+      .trim()
+      .toLowerCase();
+    return (
+      admin.username.toLowerCase() === seedUser ||
+      admin.email.toLowerCase() === seedEmail ||
+      (admin.createdById === null && admin.role.name === "SUPER_ADMIN")
+    );
+  }
+
   public async authenticateCredentials(
     identifier: string,
     password: string
@@ -107,6 +128,7 @@ export class AdminAuthService {
           orderBy: { createdAt: "asc" },
           select: {
             ...ADMIN_PUBLIC_SELECT,
+            createdById: true,
             lastLoginAt: true,
             createdAt: true,
           },
@@ -119,7 +141,10 @@ export class AdminAuthService {
     );
 
     return {
-      admins,
+      admins: admins.map(({ createdById, ...rest }) => ({
+        ...rest,
+        isSeededPrimary: this.isSeededPrimaryAdmin({ ...rest, createdById }),
+      })),
       roles: roles.map((r) => ({
         id: r.id,
         name: r.name,
@@ -174,6 +199,40 @@ export class AdminAuthService {
     id: string,
     input: UpdateAdminInput
   ) {
+    const target = await prisma.adminUser.findUnique({
+      where: { id },
+      include: { role: true },
+    });
+    if (!target) {
+      throw new Error("Admin account not found.");
+    }
+
+    const isSelf = actorId === id;
+    const isSeeded = this.isSeededPrimaryAdmin(target);
+
+    if (isSelf && input.isActive === false) {
+      throw new Error("You cannot disable your own active admin account.");
+    }
+    if (isSeeded && input.isActive === false) {
+      throw new Error("Cannot disable the primary seeded Owner account.");
+    }
+    if (
+      (isSelf || isSeeded) &&
+      input.roleId &&
+      input.roleId !== target.roleId
+    ) {
+      const nextRole = await prisma.role.findUnique({
+        where: { id: input.roleId },
+      });
+      if (!nextRole || nextRole.name !== "SUPER_ADMIN") {
+        throw new Error(
+          isSeeded
+            ? "Cannot downgrade the primary seeded Owner role."
+            : "You cannot downgrade your own active role."
+        );
+      }
+    }
+
     if (input.username !== undefined) {
       const clash = await prisma.adminUser.findFirst({
         where: { username: input.username, NOT: { id } },
@@ -231,6 +290,10 @@ export class AdminAuthService {
       include: { role: true },
     });
     if (!target) throw new Error("Admin account not found.");
+
+    if (this.isSeededPrimaryAdmin(target)) {
+      throw new Error("Cannot delete the primary seeded Owner account.");
+    }
 
     if (target.role.name === "SUPER_ADMIN") {
       const superAdminCount = await prisma.adminUser.count({

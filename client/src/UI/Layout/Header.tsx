@@ -17,6 +17,7 @@ const PRIMARY_NAV_ITEMS = [
 const MORE_NAV_ITEMS = [
   { label: "content", href: "/content", mobileOnly: false },
   { label: "articles", href: "/articles", mobileOnly: false },
+  { label: "stats", href: "/stats", mobileOnly: false },
   { label: "next up", href: "/nextup", mobileOnly: false },
   { label: "contact", href: "/contact", mobileOnly: true },
 ];

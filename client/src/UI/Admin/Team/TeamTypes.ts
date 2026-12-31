@@ -12,6 +12,7 @@ export interface AdminRow {
   email: string;
   profilePhoto: string | null;
   isActive: boolean;
+  isSeededPrimary?: boolean;
   roleId: string;
   role: { id: string; name: string; description: string };
 }

@@ -19,6 +19,8 @@ export const RUST_API_ROUTES = {
   analyticsEvents: "/api/v1/analytics/events",
   analyticsSummary: (range: string, scope: string) =>
     `/api/v1/analytics/summary?range=${encodeURIComponent(range)}&scope=${encodeURIComponent(scope)}`,
+  analyticsPublic: (range: string) =>
+    `/api/v1/analytics/public?range=${encodeURIComponent(range)}`,
 } as const;
 
 export type PortfolioResourceKey =
@@ -80,4 +82,6 @@ export const ADMIN_CLIENT_ROUTES = {
 export const PUBLIC_API_ROUTES = {
   contact: "/api/contact",
   analyticsCollect: "/api/analytics/collect",
+  analyticsPublic: (range: string) =>
+    `/api/analytics/public?range=${encodeURIComponent(range)}`,
 } as const;

@@ -31,4 +31,12 @@ impl AnalyticsController {
             .await?;
         Ok(ok_json(summary))
     }
+
+    pub async fn get_public_summary(
+        State(state): State<AppState>,
+        Query(query): Query<AnalyticsQuery>,
+    ) -> Result<Response, ServiceError> {
+        let summary = state.analytics.get_public_summary(&query.range).await?;
+        Ok(ok_json(summary))
+    }
 }

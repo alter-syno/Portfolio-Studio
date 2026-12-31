@@ -63,7 +63,7 @@ export function TeamMemberCard({
         >
           <UserCog className="h-3.5 w-3.5" />
         </button>
-        {!isSelf ? (
+        {!isSelf && !admin.isSeededPrimary ? (
           <button
             type="button"
             onClick={() => onDelete(admin)}

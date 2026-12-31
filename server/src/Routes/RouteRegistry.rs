@@ -163,6 +163,10 @@ impl RouteRegistry {
             .route(
                 "/analytics/summary",
                 get(AnalyticsController::get_summary),
+            )
+            .route(
+                "/analytics/public",
+                get(AnalyticsController::get_public_summary),
             );
 
         Router::new()

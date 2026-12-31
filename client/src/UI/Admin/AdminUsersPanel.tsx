@@ -273,6 +273,10 @@ export function AdminUsersPanel({
       <TeamMemberModal
         open={formOpen}
         editing={editing}
+        isProtectedAccount={Boolean(
+          editing &&
+            (editing.id === currentAdminId || editing.isSeededPrimary)
+        )}
         roles={roles}
         form={form}
         photoPreviewUrl={photoPreviewUrl}
