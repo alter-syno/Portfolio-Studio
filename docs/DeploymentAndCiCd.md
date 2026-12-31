@@ -30,8 +30,8 @@ Add these under **GitHub → Settings → Secrets and variables → Actions**:
 - `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`
 
 ### Vercel (`client/`)
-- `NEXT_PUBLIC_SITE_URL=https://jhonladines.top`
-- `NEXTAUTH_URL=https://jhonladines.top`
+- `NEXT_PUBLIC_SITE_URL=https://www.jhonladines.top`
+- `NEXTAUTH_URL=https://www.jhonladines.top`
 - `NEXTAUTH_SECRET`, `AUTH_SECRET`
 - `GOOGLE_CLOUD_CLIENT_ID`, `GOOGLE_CLOUD_SECRET`
 - `RUST_API_BASE_URL=https://altersynoapi.onrender.com`

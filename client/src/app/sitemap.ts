@@ -1,9 +1,13 @@
 import type { MetadataRoute } from "next";
 import { SITE_URL } from "@/Config/Site";
-import { ARTICLES } from "@/Data";
+import { portfolioDataService } from "@/Services/PortfolioDataService";
 
-export default function sitemap(): MetadataRoute.Sitemap {
+export const revalidate = 60;
+
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const now = new Date();
+  const { articles } = await portfolioDataService.getBundle();
+
   const staticRoutes = [
     { path: "/", priority: 1, changeFrequency: "weekly" as const },
     { path: "/about", priority: 0.9, changeFrequency: "monthly" as const },
@@ -19,7 +23,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { path: "/nextup", priority: 0.7, changeFrequency: "monthly" as const },
   ];
 
-  const articleRoutes = ARTICLES.map((article) => ({
+  const articleRoutes = articles.map((article) => ({
     url: `${SITE_URL}/articles/${article.slug}`,
     lastModified: now,
     changeFrequency: "monthly" as const,

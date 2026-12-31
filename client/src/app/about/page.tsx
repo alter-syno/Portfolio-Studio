@@ -2,33 +2,35 @@
 import { CornerSprig, PottedBotanical } from "@/UI/Decorations/BotanicalPlants";
 import { Reveal } from "@/UI/Decorations/Reveal";
 import { ParallaxImage } from "@/UI/Decorations/ParallaxImage";
-import { SITE_PROFILE } from "@/Data";
 import { portfolioDataService } from "@/Services/PortfolioDataService";
 
-export const metadata: Metadata = {
-  title: "About",
-  description: SITE_PROFILE.aboutShortBio,
-  alternates: { canonical: "/about" },
-  openGraph: {
-    title: "About — Jhon Ladines",
-    description: SITE_PROFILE.aboutShortBio,
-    url: "/about",
-    images: [
-      {
-        url: "/og/about.png",
-        width: 1200,
-        height: 630,
-        alt: "About Jhon Ladines — Agentic AI Developer & Full Stack Developer",
-      },
-    ],
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "About — Jhon Ladines",
-    description: SITE_PROFILE.aboutShortBio,
-    images: ["/og/about.png"],
-  },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const { profile } = await portfolioDataService.getBundle();
+  return {
+    title: "About",
+    description: profile.aboutShortBio,
+    alternates: { canonical: "/about" },
+    openGraph: {
+      title: `About — ${profile.fullName}`,
+      description: profile.aboutShortBio,
+      url: "/about",
+      images: [
+        {
+          url: "/og/about.png",
+          width: 1200,
+          height: 630,
+          alt: `About ${profile.fullName} — ${profile.role}`,
+        },
+      ],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: `About — ${profile.fullName}`,
+      description: profile.aboutShortBio,
+      images: ["/og/about.png"],
+    },
+  };
+}
 
 const PORTFOLIO_STACK = [
   {

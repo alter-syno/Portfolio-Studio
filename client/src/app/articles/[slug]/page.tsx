@@ -11,8 +11,10 @@ interface ArticlePageProps {
   params: Promise<{ slug: string }>;
 }
 
-export function generateStaticParams() {
-  return ARTICLES.map((article) => ({ slug: article.slug }));
+export async function generateStaticParams() {
+  const { articles } = await portfolioDataService.getBundle();
+  const source = articles.length > 0 ? articles : ARTICLES;
+  return source.map((article) => ({ slug: article.slug }));
 }
 
 export async function generateMetadata({

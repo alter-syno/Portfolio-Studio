@@ -41,8 +41,8 @@ jobs:
       - name: Verify production build
         run: bun run build
         env:
-          NEXT_PUBLIC_SITE_URL: https://jhonladines.top
-          NEXTAUTH_URL: https://jhonladines.top
+          NEXT_PUBLIC_SITE_URL: https://www.jhonladines.top
+          NEXTAUTH_URL: https://www.jhonladines.top
           NEXTAUTH_SECRET: ci-build-placeholder-secret-32-chars-min
           AUTH_SECRET: ci-build-placeholder-secret-32-chars-min
           GOOGLE_CLOUD_CLIENT_ID: ci-placeholder
@@ -51,7 +51,7 @@ jobs:
           INTERNAL_API_SECRET: ci-build-placeholder-secret-32-chars-min
           INTERNAL_HMAC_SECRET: ci-build-placeholder-secret-32-chars-min
           TRUSTED_CLIENT_ID: ci-build-client-id
-          ALLOWED_CLIENT_ORIGIN: https://jhonladines.top
+          ALLOWED_CLIENT_ORIGIN: https://www.jhonladines.top,https://jhonladines.top,https://jhonladines.vercel.app
           DATABASE_URL: postgresql://user:pass@localhost:5432/postgres
           DIRECT_URL: postgresql://user:pass@localhost:5432/postgres
           CLOUDINARY_CLOUD_NAME: ci-placeholder

@@ -2,7 +2,7 @@
 
 An open-source, full-stack editorial portfolio built with **Next.js 15**, **Rust (Axum 0.8)**, **MongoDB**, **Supabase PostgreSQL (Prisma + RLS)**, **NextAuth.js v5**, **Cloudinary**, **Brevo**, and **Framer Motion**.
 
-- **Live Portfolio:** [jhonladines.top](https://jhonladines.top)
+- **Live Portfolio:** [www.jhonladines.top](https://www.jhonladines.top)
 - **Author:** Jhon Ladines (`contact@jhonladines.top`)
 - **License:** [MIT](./LICENSE)
 

@@ -16,7 +16,7 @@ import {
   SEO_DEFAULTS,
   SITE_URL,
 } from "@/Config/Site";
-import { SITE_PROFILE, SOCIAL_LINKS } from "@/Data";
+import { portfolioDataService } from "@/Services/PortfolioDataService";
 
 const libreCaslonDisplay = Libre_Caslon_Display({
   subsets: ["latin"],
@@ -46,93 +46,109 @@ export const viewport: Viewport = {
   colorScheme: "light",
 };
 
-export const metadata: Metadata = {
-  metadataBase: new URL(SITE_URL),
-  title: {
-    default: SEO_DEFAULTS.titleDefault,
-    template: SEO_DEFAULTS.titleTemplate,
-  },
-  description: SEO_DEFAULTS.description,
-  keywords: [...SEO_DEFAULTS.keywords],
-  authors: [{ name: SITE_PROFILE.fullName, url: SITE_URL }],
-  creator: SITE_PROFILE.fullName,
-  publisher: SITE_PROFILE.fullName,
-  alternates: {
-    canonical: "/",
-  },
-  icons: {
-    icon: [{ url: "/icon.svg", type: "image/svg+xml" }],
-    apple: [{ url: "/apple-icon.png", sizes: "180x180", type: "image/png" }],
-  },
-  openGraph: {
-    type: "website",
-    locale: SEO_DEFAULTS.locale,
-    url: SITE_URL,
-    siteName: SEO_DEFAULTS.siteName,
-    title: SEO_DEFAULTS.titleDefault,
-    description: SEO_DEFAULTS.description,
-    images: [
-      {
-        url: "/og/home.png",
-        width: 1200,
-        height: 630,
-        alt: "Jhon Ladines — Agentic AI Developer & Full Stack Developer portfolio",
-      },
-    ],
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: SEO_DEFAULTS.titleDefault,
-    description: SEO_DEFAULTS.description,
-    images: ["/og/home.png"],
-  },
-  robots: {
-    index: true,
-    follow: true,
-    googleBot: {
+export async function generateMetadata(): Promise<Metadata> {
+  const { profile, techStack } = await portfolioDataService.getBundle();
+  const titleDefault = `${profile.fullName} — ${profile.role}`;
+  const description = profile.aboutShortBio || SEO_DEFAULTS.description;
+  const dynamicKeywords = Array.from(
+    new Set([
+      ...SEO_DEFAULTS.keywords,
+      ...techStack.flatMap((group) => group.items).slice(0, 14),
+    ])
+  );
+
+  return {
+    metadataBase: new URL(SITE_URL),
+    title: {
+      default: titleDefault,
+      template: `%s — ${profile.fullName}`,
+    },
+    description,
+    keywords: dynamicKeywords,
+    authors: [{ name: profile.fullName, url: SITE_URL }],
+    creator: profile.fullName,
+    publisher: profile.fullName,
+    alternates: {
+      canonical: "/",
+    },
+    icons: {
+      icon: [{ url: "/icon.svg", type: "image/svg+xml" }],
+      apple: [{ url: "/apple-icon.png", sizes: "180x180", type: "image/png" }],
+    },
+    openGraph: {
+      type: "website",
+      locale: SEO_DEFAULTS.locale,
+      url: SITE_URL,
+      siteName: profile.fullName,
+      title: titleDefault,
+      description,
+      images: [
+        {
+          url: "/og/home.png",
+          width: 1200,
+          height: 630,
+          alt: `${profile.fullName} — ${profile.role} portfolio`,
+        },
+      ],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: titleDefault,
+      description,
+      images: ["/og/home.png"],
+    },
+    robots: {
       index: true,
       follow: true,
-      "max-image-preview": "large",
-      "max-snippet": -1,
-      "max-video-preview": -1,
+      googleBot: {
+        index: true,
+        follow: true,
+        "max-image-preview": "large",
+        "max-snippet": -1,
+        "max-video-preview": -1,
+      },
     },
-  },
-  ...(GOOGLE_SITE_VERIFICATION
-    ? { verification: { google: GOOGLE_SITE_VERIFICATION } }
-    : {}),
-};
+    ...(GOOGLE_SITE_VERIFICATION
+      ? { verification: { google: GOOGLE_SITE_VERIFICATION } }
+      : {}),
+  };
+}
 
-const JSON_LD = {
-  "@context": "https://schema.org",
-  "@graph": [
-    {
-      "@type": "Person",
-      "@id": `${SITE_URL}/#person`,
-      name: SITE_PROFILE.fullName,
-      url: SITE_URL,
-      email: `mailto:${SITE_PROFILE.email}`,
-      jobTitle: "Agentic AI Developer & Full Stack Developer",
-      description: SEO_DEFAULTS.description,
-      image: SITE_PROFILE.portrait.src,
-      sameAs: SOCIAL_LINKS.map((link) => link.url),
-    },
-    {
-      "@type": "WebSite",
-      "@id": `${SITE_URL}/#website`,
-      url: SITE_URL,
-      name: SEO_DEFAULTS.siteName,
-      description: SEO_DEFAULTS.description,
-      publisher: { "@id": `${SITE_URL}/#person` },
-      inLanguage: "en-US",
-    },
-  ],
-};
-
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const { profile, socials, techStack } =
+    await portfolioDataService.getBundle();
+
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Person",
+        "@id": `${SITE_URL}/#person`,
+        name: profile.fullName,
+        url: SITE_URL,
+        email: `mailto:${profile.email}`,
+        jobTitle: profile.role,
+        description: profile.aboutShortBio || SEO_DEFAULTS.description,
+        image: profile.portrait.src,
+        knowsAbout: techStack.flatMap((g) => g.items).slice(0, 18),
+        sameAs: socials.map((link) => link.url),
+      },
+      {
+        "@type": "WebSite",
+        "@id": `${SITE_URL}/#website`,
+        url: SITE_URL,
+        name: profile.fullName,
+        description: profile.aboutShortBio || SEO_DEFAULTS.description,
+        publisher: { "@id": `${SITE_URL}/#person` },
+        inLanguage: "en-US",
+      },
+    ],
+  };
+
   return (
     <html
       lang="en"
@@ -142,7 +158,7 @@ export default function RootLayout({
       <body suppressHydrationWarning>
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(JSON_LD) }}
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
         <ImageShield />
         <AnalyticsTracker />
