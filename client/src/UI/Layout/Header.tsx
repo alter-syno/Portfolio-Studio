@@ -65,7 +65,7 @@ export function Header() {
   );
 
   const navLinkClass = (active: boolean) =>
-    `relative whitespace-nowrap pb-0.5 font-serif text-[0.78rem] leading-[1.2] tracking-[-0.01em] text-ink transition-colors duration-200 hover:text-accent after:absolute after:inset-x-0 after:bottom-0 after:h-px after:origin-left after:bg-current after:transition-transform after:duration-300 after:ease-[var(--ease)] hover:after:scale-x-100 min-[421px]:text-[clamp(0.76rem,3.1vw,0.92rem)] min-[421px]:tracking-normal min-[861px]:pb-1 min-[861px]:text-[1.08rem] ${
+    `relative inline-flex items-center whitespace-nowrap py-0.5 font-serif text-[0.78rem] leading-none tracking-[-0.01em] text-ink transition-colors duration-200 hover:text-accent after:absolute after:inset-x-0 after:bottom-0 after:h-px after:origin-left after:bg-current after:transition-transform after:duration-300 after:ease-[var(--ease)] hover:after:scale-x-100 min-[421px]:text-[clamp(0.76rem,3.1vw,0.92rem)] min-[421px]:tracking-normal min-[861px]:py-1 min-[861px]:text-[1.08rem] ${
       active ? "after:scale-x-100" : "after:scale-x-0"
     }`;
 
@@ -108,13 +108,13 @@ export function Header() {
             );
           })}
 
-          <div ref={moreRef} className="relative">
+          <div ref={moreRef} className="relative flex items-center">
             <button
               type="button"
               onClick={() => setMoreOpen((prev) => !prev)}
               aria-expanded={moreOpen}
               aria-haspopup="menu"
-              className={`inline-flex cursor-pointer items-center gap-1 border-0 bg-transparent p-0 ${navLinkClass(
+              className={`cursor-pointer gap-1 border-0 bg-transparent px-0 ${navLinkClass(
                 isMoreActive || moreOpen
               )}`}
             >
