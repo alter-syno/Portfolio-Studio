@@ -156,7 +156,7 @@ export default async function RootLayout({
       suppressHydrationWarning
       className={`${libreCaslonDisplay.variable} ${libreCaslonText.variable} ${ibmPlexMono.variable}`}
     >
-      <body suppressHydrationWarning>
+      <body suppressHydrationWarning className="flex min-h-screen flex-col">
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
@@ -165,7 +165,7 @@ export default async function RootLayout({
         <AnalyticsTracker />
         <MotionProvider>
           <Header />
-          <main className="w-full overflow-x-clip">
+          <main className="w-full flex-1 overflow-clip">
             <PageTransition>{children}</PageTransition>
           </main>
           <Footer />

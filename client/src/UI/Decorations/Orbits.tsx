@@ -172,7 +172,7 @@ const SPEAKING_STARS: OrbitStar[] = [
 export function SpeakingOrbits() {
   return (
     <div
-      className="pointer-events-none absolute top-0 -left-[6%] h-[max(120%,560px)] w-[112%]"
+      className="pointer-events-none absolute inset-0 h-full w-full overflow-hidden"
       aria-hidden="true"
     >
       <svg
@@ -215,7 +215,7 @@ const CONTENT_STARS: OrbitStar[] = [
 export function ContentCurves() {
   return (
     <div
-      className="pointer-events-none absolute -top-[10%] -left-[4%] h-[130%] w-[104%]"
+      className="pointer-events-none absolute inset-0 h-full w-full overflow-hidden"
       aria-hidden="true"
     >
       <svg
