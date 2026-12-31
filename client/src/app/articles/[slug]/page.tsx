@@ -29,9 +29,9 @@ export async function generateMetadata({
     keywords: article.tags,
     alternates: { canonical: `/articles/${article.slug}` },
     icons: {
-      icon: [{ url: "/icons/articles.png", type: "image/png" }],
-      shortcut: ["/icons/articles.png"],
-      apple: [{ url: "/icons/articles.png", type: "image/png" }],
+      icon: [{ url: "/icons/articles.png?v=2", type: "image/png" }],
+      shortcut: ["/icons/articles.png?v=2"],
+      apple: [{ url: "/icons/articles.png?v=2", type: "image/png" }],
     },
     openGraph: {
       type: "article",

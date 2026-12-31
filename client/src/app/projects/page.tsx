@@ -1,4 +1,4 @@
-﻿import type { Metadata } from "next";
+import type { Metadata } from "next";
 import { PottedBotanical } from "@/UI/Decorations/BotanicalPlants";
 import { ProjectList } from "@/UI/Sections/ProjectList";
 import { portfolioDataService } from "@/Services/PortfolioDataService";
@@ -9,9 +9,9 @@ export const metadata: Metadata = {
     "Side projects, MCP server tools, AI experiments, and open-source work by Jhon Ladines.",
   alternates: { canonical: "/projects" },
   icons: {
-    icon: [{ url: "/icons/projects.svg", type: "image/svg+xml" }],
-    shortcut: ["/icons/projects.svg"],
-    apple: [{ url: "/icons/projects.svg", type: "image/svg+xml" }],
+    icon: [{ url: "/icons/projects.svg?v=2", type: "image/svg+xml" }],
+    shortcut: ["/icons/projects.svg?v=2"],
+    apple: [{ url: "/icons/projects.svg?v=2", type: "image/svg+xml" }],
   },
   openGraph: {
     title: "Projects — Jhon Ladines",

@@ -1,4 +1,4 @@
-﻿import type { Metadata } from "next";
+import type { Metadata } from "next";
 import { CornerSprig, PottedBotanical } from "@/UI/Decorations/BotanicalPlants";
 import { Reveal } from "@/UI/Decorations/Reveal";
 import { ParallaxImage } from "@/UI/Decorations/ParallaxImage";
@@ -11,9 +11,9 @@ export async function generateMetadata(): Promise<Metadata> {
     description: profile.aboutShortBio,
     alternates: { canonical: "/about" },
     icons: {
-      icon: [{ url: "/icons/about.png", type: "image/png" }],
-      shortcut: ["/icons/about.png"],
-      apple: [{ url: "/icons/about.png", type: "image/png" }],
+      icon: [{ url: "/icons/about.png?v=2", type: "image/png" }],
+      shortcut: ["/icons/about.png?v=2"],
+      apple: [{ url: "/icons/about.png?v=2", type: "image/png" }],
     },
     openGraph: {
       title: `About — ${profile.fullName}`,

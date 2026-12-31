@@ -1,4 +1,4 @@
-﻿import type { Metadata } from "next";
+import type { Metadata } from "next";
 import Link from "next/link";
 import { CornerSprig } from "@/UI/Decorations/BotanicalPlants";
 import { GoLogo, RustLogo } from "@/UI/Decorations/LangLogos";
@@ -11,9 +11,9 @@ export const metadata: Metadata = {
     "January 2027 learning track: studying Go and Rust for systems programming, concurrency, and compiled backend tooling.",
   alternates: { canonical: "/nextup" },
   icons: {
-    icon: [{ url: "/icons/nextup.png", type: "image/png" }],
-    shortcut: ["/icons/nextup.png"],
-    apple: [{ url: "/icons/nextup.png", type: "image/png" }],
+    icon: [{ url: "/icons/nextup.png?v=2", type: "image/png" }],
+    shortcut: ["/icons/nextup.png?v=2"],
+    apple: [{ url: "/icons/nextup.png?v=2", type: "image/png" }],
   },
   openGraph: {
     title: "Next Up — Rust & Go | Jhon Ladines",

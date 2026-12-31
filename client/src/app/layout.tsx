@@ -1,4 +1,4 @@
-﻿import type { Metadata, Viewport } from "next";
+import type { Metadata, Viewport } from "next";
 import {
   IBM_Plex_Mono,
   Libre_Caslon_Display,
@@ -72,9 +72,9 @@ export async function generateMetadata(): Promise<Metadata> {
       canonical: "/",
     },
     icons: {
-      icon: [{ url: "/icons/home.png", type: "image/png" }],
-      shortcut: ["/icons/home.png"],
-      apple: [{ url: "/icons/home.png", sizes: "180x180", type: "image/png" }],
+      icon: [{ url: "/icons/home.png?v=2", type: "image/png" }],
+      shortcut: ["/icons/home.png?v=2"],
+      apple: [{ url: "/icons/home.png?v=2", sizes: "180x180", type: "image/png" }],
     },
     openGraph: {
       type: "website",

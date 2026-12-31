@@ -1,4 +1,4 @@
-﻿import type { Metadata } from "next";
+import type { Metadata } from "next";
 import { CornerSprig } from "@/UI/Decorations/BotanicalPlants";
 import { SpeakingOrbits } from "@/UI/Decorations/Orbits";
 import { TechStackList } from "@/UI/Sections/TechStackList";
@@ -10,9 +10,9 @@ export const metadata: Metadata = {
     "Languages, frameworks, databases, cloud platforms, developer tools, and AI workflows used by Jhon Ladines.",
   alternates: { canonical: "/tech-stack" },
   icons: {
-    icon: [{ url: "/icons/tech-stack.png", type: "image/png" }],
-    shortcut: ["/icons/tech-stack.png"],
-    apple: [{ url: "/icons/tech-stack.png", type: "image/png" }],
+    icon: [{ url: "/icons/tech-stack.png?v=2", type: "image/png" }],
+    shortcut: ["/icons/tech-stack.png?v=2"],
+    apple: [{ url: "/icons/tech-stack.png?v=2", type: "image/png" }],
   },
   openGraph: {
     title: "Tech Stack — Jhon Ladines",

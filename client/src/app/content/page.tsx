@@ -1,4 +1,4 @@
-﻿import type { Metadata } from "next";
+import type { Metadata } from "next";
 import { CornerSprig } from "@/UI/Decorations/BotanicalPlants";
 import { ContentCurves } from "@/UI/Decorations/Orbits";
 import { ContentList } from "@/UI/Sections/ContentList";
@@ -10,9 +10,9 @@ export const metadata: Metadata = {
     "Technical articles, videos, benchmarks, and developer tutorials by Jhon Ladines.",
   alternates: { canonical: "/content" },
   icons: {
-    icon: [{ url: "/icons/content.svg", type: "image/svg+xml" }],
-    shortcut: ["/icons/content.svg"],
-    apple: [{ url: "/icons/content.svg", type: "image/svg+xml" }],
+    icon: [{ url: "/icons/content.svg?v=2", type: "image/svg+xml" }],
+    shortcut: ["/icons/content.svg?v=2"],
+    apple: [{ url: "/icons/content.svg?v=2", type: "image/svg+xml" }],
   },
   openGraph: {
     title: "Writing & Content — Jhon Ladines",
