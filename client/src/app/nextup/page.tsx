@@ -50,11 +50,11 @@ export default async function NextUpPage() {
 
       <section className="grid grid-cols-1 items-center gap-6 rounded-[2px] border border-rule bg-paper-deep p-[clamp(26px,4vw,44px)] min-[861px]:grid-cols-[auto_1fr] min-[861px]:gap-11">
         <div
-          className="flex items-center gap-[18px]"
+          className="flex w-full items-center justify-center gap-[18px] min-[861px]:w-auto min-[861px]:justify-start"
           aria-label="Go and Rust logos"
         >
-          <div className="tone-navy grid h-[88px] w-[88px] place-items-center rounded-[2px] border border-rule bg-paper p-3 text-ink min-[861px]:h-28 min-[861px]:w-28 min-[861px]:p-4">
-            <GoLogo className="h-auto w-[84px]" />
+          <div className="tone-navy flex h-[88px] w-[88px] items-center justify-center rounded-[2px] border border-rule bg-paper p-3 text-ink min-[861px]:h-28 min-[861px]:w-28 min-[861px]:p-4">
+            <GoLogo className="h-auto w-[64px] min-[861px]:w-[84px]" />
           </div>
           <span
             className="font-serif text-[2rem] italic text-ink-muted"
@@ -62,8 +62,8 @@ export default async function NextUpPage() {
           >
             &amp;
           </span>
-          <div className="tone-brown grid h-[88px] w-[88px] place-items-center rounded-[2px] border border-rule bg-paper p-3 text-ink min-[861px]:h-28 min-[861px]:w-28 min-[861px]:p-4">
-            <RustLogo className="h-[72px] w-[72px] text-[#161513]" />
+          <div className="tone-brown flex h-[88px] w-[88px] items-center justify-center rounded-[2px] border border-rule bg-paper p-3 text-ink min-[861px]:h-28 min-[861px]:w-28 min-[861px]:p-4">
+            <RustLogo className="h-[58px] w-[58px] text-[#161513] min-[861px]:h-[72px] min-[861px]:w-[72px]" />
           </div>
         </div>
 

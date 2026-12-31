@@ -148,7 +148,7 @@ export default function RootLayout({
         <AnalyticsTracker />
         <MotionProvider>
           <Header />
-          <main>
+          <main className="w-full overflow-x-clip">
             <PageTransition>{children}</PageTransition>
           </main>
           <Footer />
