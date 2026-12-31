@@ -1,0 +1,86 @@
+name: CI — Client & Rust Server
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  client-ci:
+    name: Next.js Client (Typecheck, Tests & Build)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: client
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Generate Prisma Client
+        run: bunx prisma generate
+
+      - name: TypeScript typecheck
+        run: bunx tsc --noEmit
+
+      - name: Run Vitest unit tests
+        run: bun run test
+
+      - name: Verify production build
+        run: bun run build
+        env:
+          NEXT_PUBLIC_SITE_URL: https://jhonladines.top
+          NEXTAUTH_URL: https://jhonladines.top
+          NEXTAUTH_SECRET: ci-build-placeholder-secret-32-chars-min
+          AUTH_SECRET: ci-build-placeholder-secret-32-chars-min
+          GOOGLE_CLOUD_CLIENT_ID: ci-placeholder
+          GOOGLE_CLOUD_SECRET: ci-placeholder
+          RUST_API_BASE_URL: https://api.example.invalid
+          INTERNAL_API_SECRET: ci-build-placeholder-secret-32-chars-min
+          INTERNAL_HMAC_SECRET: ci-build-placeholder-secret-32-chars-min
+          TRUSTED_CLIENT_ID: ci-build-client-id
+          ALLOWED_CLIENT_ORIGIN: https://jhonladines.top
+          DATABASE_URL: postgresql://user:pass@localhost:5432/postgres
+          DIRECT_URL: postgresql://user:pass@localhost:5432/postgres
+          CLOUDINARY_CLOUD_NAME: ci-placeholder
+          CLOUDINARY_API_KEY: ci-placeholder
+          CLOUDINARY_API_SECRET: ci-placeholder
+
+  server-ci:
+    name: Rust Axum Server (Check, Tests & Release Build)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: server
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache Cargo registry & target
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: server
+
+      - name: Check library & binaries
+        run: cargo check --all-targets
+
+      - name: Run Rust unit & security tests
+        run: cargo test
+
+      - name: Verify release build
+        run: cargo build --release

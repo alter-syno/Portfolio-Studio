@@ -1,0 +1,415 @@
+{
+  "localImages": {
+    "hero1": { "file": "jhon-ladines-hero-1.webp", "publicId": "jhon-ladines-hero-1", "fallback": "/images/jhon-ladines-hero-1.webp" },
+    "hero2": { "file": "jhon-ladines-hero-2.webp", "publicId": "jhon-ladines-hero-2", "fallback": "/images/jhon-ladines-hero-2.webp" },
+    "hero3": { "file": "jhon-ladines-hero-3.webp", "publicId": "jhon-ladines-hero-3", "fallback": "/images/jhon-ladines-hero-3.webp" },
+    "footerMountains": { "file": "footer-mountains.webp", "publicId": "footer-mountains", "fallback": "/images/footer-mountains.webp" },
+    "claudeMascot": { "file": "claudecode-dark.png", "publicId": "claudecode-dark", "fallback": "/images/claudecode-dark.png" }
+  },
+  "profile": {
+    "firstName": "Jhon",
+    "lastName": "Ladines",
+    "fullName": "Jhon Ladines",
+    "role": "Agentic AI Developer · Freelancer",
+    "email": "contact@jhonladines.top",
+    "githubUrl": "https://github.com/alter-syno",
+    "blogUrl": "/articles",
+    "cvUrl": "/cv-placeholder.pdf",
+    "heroBio": "Hello there! I am a freelance Agentic AI Developer building integrated AI utilities like MCP servers and full-stack web apps for private companies. I care about practical open source tools and I love learning, tinkering, and experimenting. Follow along below on socials! :)",
+    "aboutShortBio": "I spend my days working with AI automations such as making skills and MCPs for AI, building utility tools for productivity, and guiding beginner developers on their Agentic AI coding journey. I also do graphic design—making animations and mockups—stream a lot of nostalgic records, and build side and personal projects.",
+    "aboutLongBio": [
+      "I'm Jhon Ladines, a freelance Agentic AI Developer partnering with private companies to build integrated AI utilities, including custom Model Context Protocol (MCP) servers and workflow automations. My work connects LLMs with real business databases, internal APIs, and reliable full-stack TypeScript and Python applications.",
+      "Previously, I worked as a Full Stack Developer at TechPro360 Solutions, maintaining the backend using Laravel and PHP alongside relational databases. After completing my Associate in Computer Technology at College for Research & Technology, I am pursuing B.S. Information Technology."
+    ],
+    "footerSubtext": "Need an Agentic AI developer or custom MCP server? Want to collaborate on a full-stack web app or open-source AI tool? My inbox is open.",
+    "nextUp": {
+      "label": "NEXT UP",
+      "event": "Rust & Go Language",
+      "meta": "January 2027 · Learning Track",
+      "url": "/nextup"
+    },
+    "portrait": {
+      "src": "https://res.cloudinary.com/dbob1wota/image/upload/f_auto,q_auto:good,w_720,c_limit/8847D2E8-EEA2-49D5-9A36-45DEB2C2974E_v9nalq.jpg",
+      "alt": "Jhon Ladines — Freelance Agentic AI Developer and Full Stack Developer portrait in warm natural daylight"
+    },
+    "favoriteTrack": {
+      "title": "Every Breath You Take",
+      "artist": "The Police",
+      "url": "https://open.spotify.com/track/1JSTJqkT5qHq8MDJnJbRE1",
+      "cover": "https://image-cdn-ak.spotifycdn.com/image/ab67616d00001e02c8e97cafeb2acb85b21a777e",
+      "youtubeVideoId": "OMOGaugKpzs"
+    },
+    "tvFrames": [
+      {
+        "src": "https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=640&q=80",
+        "alt": "Late-night neon cityscape aesthetic on Jhon Ladines vintage CRT TV widget"
+      },
+      {
+        "src": "https://images.unsplash.com/photo-1534447677768-be436bb09401?auto=format&fit=crop&w=640&q=80",
+        "alt": "Starry midnight sky silhouette displayed on Jhon Ladines portfolio CRT television"
+      },
+      {
+        "src": "https://images.unsplash.com/photo-1507608616759-54f48f0af0ee?auto=format&fit=crop&w=640&q=80",
+        "alt": "Warm rain-soaked night lights on Jhon Ladines retro CRT TV screen"
+      },
+      {
+        "src": "https://images.unsplash.com/photo-1478760329108-5c3ed9d495a0?auto=format&fit=crop&w=640&q=80",
+        "alt": "Atmospheric dark horizon scene on Jhon Ladines developer portfolio CRT television"
+      }
+    ]
+  },
+  "heroPhotos": [
+    {
+      "id": "shrine",
+      "slot": "shrine",
+      "localImageKey": "hero1",
+      "src": "/images/jhon-ladines-hero-1.webp",
+      "alt": "Jhon Ladines — Agentic AI Developer and MCP Server Engineer lifestyle snapshot in hero portfolio collage",
+      "sortOrder": 1
+    },
+    {
+      "id": "friends",
+      "slot": "friends",
+      "localImageKey": "hero2",
+      "src": "/images/jhon-ladines-hero-2.webp",
+      "alt": "Jhon Ladines — Full Stack TypeScript and AI Developer personal photography highlight",
+      "sortOrder": 2
+    },
+    {
+      "id": "market",
+      "slot": "market",
+      "localImageKey": null,
+      "src": "https://res.cloudinary.com/dbob1wota/image/upload/f_auto,q_auto:good,w_720,c_limit/8847D2E8-EEA2-49D5-9A36-45DEB2C2974E_v9nalq.jpg",
+      "alt": "Jhon Ladines — Freelance Agentic AI Developer editorial portrait in natural daylight",
+      "sortOrder": 3
+    },
+    {
+      "id": "hiking",
+      "slot": "hiking",
+      "localImageKey": "hero3",
+      "src": "/images/jhon-ladines-hero-3.webp",
+      "alt": "Jhon Ladines — Open Source AI Builder and Full Stack Developer candid photo in hero collage",
+      "sortOrder": 4
+    }
+  ],
+  "socials": [
+    { "id": "soc-github", "name": "GitHub", "handle": "@alter-syno", "url": "https://github.com/alter-syno", "icon": "github", "sortOrder": 1 },
+    { "id": "soc-linkedin", "name": "LinkedIn", "handle": "in/jhon-ladines-515594337", "url": "https://www.linkedin.com/in/jhon-ladines-515594337", "icon": "linkedin", "sortOrder": 2 },
+    { "id": "soc-youtube", "name": "YouTube", "handle": "@allvexnation1", "url": "https://www.youtube.com/@allvexnation1", "icon": "youtube", "sortOrder": 3 },
+    { "id": "soc-instagram", "name": "Instagram", "handle": "@syno.tsx", "url": "https://www.instagram.com/syno.tsx", "icon": "instagram", "sortOrder": 4 },
+    { "id": "soc-discord", "name": "Discord", "handle": "@syno.tsx", "url": "https://discord.com/users/783723558542245888", "icon": "discord", "sortOrder": 5 },
+    { "id": "soc-tiktok", "name": "TikTok", "handle": "@yukiidofc", "url": "https://www.tiktok.com/@yukiidofc", "icon": "tiktok", "sortOrder": 6 }
+  ],
+  "experiences": [
+    {
+      "id": "exp-freelance",
+      "role": "Agentic AI Developer",
+      "company": "Freelancer",
+      "companyUrl": null,
+      "period": "2026 — Now",
+      "location": "Remote",
+      "summary": "Design and build custom AI agent workflows, MCP integrations, and web applications for clients using TypeScript, Python, and Next.js.",
+      "sortOrder": 1
+    },
+    {
+      "id": "exp-techpro360",
+      "role": "Full Stack Developer",
+      "company": "TechPro360 Solutions",
+      "companyUrl": "https://www.techpro360solutions.com/",
+      "period": "2024 — 2025",
+      "location": "Philippines",
+      "summary": "Maintained and developed backend services using Laravel and PHP, managing APIs, database operations, and full-stack web application features.",
+      "sortOrder": 2
+    }
+  ],
+  "education": [
+    {
+      "id": "edu-bsit",
+      "degree": "B.S. Information Technology",
+      "details": "Bachelor of Science in Information Technology",
+      "institution": "College for Research & Technology",
+      "institutionUrl": "https://www.crt.edu.ph/",
+      "period": "2026 — Now",
+      "sortOrder": 1
+    },
+    {
+      "id": "edu-act",
+      "degree": "Associate in Computer Technology",
+      "details": "Software development, database systems, and web technologies",
+      "institution": "College for Research & Technology",
+      "institutionUrl": "https://www.crt.edu.ph/",
+      "period": "2024 — 2026",
+      "sortOrder": 2
+    }
+  ],
+  "techStack": [
+    { "id": "ts-languages", "category": "Languages", "group": "core", "since": "2024 — 2026", "items": ["TypeScript", "JavaScript", "Python", "Java", "PHP", "C#", "C++", "HTML", "CSS", "Visual Basic"], "tone": "forest", "sortOrder": 1 },
+    { "id": "ts-frontend", "category": "Frontend", "group": "core", "since": "2025 — 2026", "items": ["Next.js", "React", "Tailwind CSS", "Vite", "React Query", "shadcn/ui", "React Bits"], "tone": "maroon", "sortOrder": 2 },
+    { "id": "ts-backend", "category": "Backend", "group": "core", "since": "2025 — 2026", "items": ["Node.js", "Bun", "Express", "Laravel", "FastAPI", "Django", "Flask", ".NET", "Spring Boot"], "tone": "navy", "sortOrder": 3 },
+    { "id": "ts-databases", "category": "Databases", "group": "core", "since": "2024 — 2026", "items": ["PostgreSQL", "MySQL", "Supabase", "MongoDB", "SQLite", "MSSQL"], "tone": "brown", "sortOrder": 4 },
+    { "id": "ts-mobile", "category": "Mobile", "group": "core", "since": "2026", "items": ["React Native", "Expo"], "tone": "forest", "sortOrder": 5 },
+    { "id": "ts-ai", "category": "AI & Automation", "group": "ai-infra", "since": "2026", "items": ["Claude Code", "Claude", "Codex", "Antigravity", "MCP", "LLM", "OpenRouter", "Hugging Face", "n8n", "MD Planning"], "tone": "maroon", "sortOrder": 6 },
+    { "id": "ts-cloud", "category": "Cloud & Hosting", "group": "ai-infra", "since": "2025 — 2026", "items": ["Cloudflare", "Vercel", "Google Cloud", "Render", "Netlify"], "tone": "navy", "sortOrder": 7 },
+    { "id": "ts-devops", "category": "DevOps & Services", "group": "ai-infra", "since": "2025 — 2026", "items": ["Docker", "Git", "GitHub", "Brevo"], "tone": "brown", "sortOrder": 8 },
+    { "id": "ts-tools", "category": "Developer Tools", "group": "ai-infra", "since": "2024 — 2026", "items": ["VS Code", "Visual Studio", "Playwright", "Vitest", "Postman", "DBeaver", "XAMPP"], "tone": "forest", "sortOrder": 9 }
+  ],
+  "projects": [],
+  "contentItems": [
+    { "id": "a-01", "articleSlug": "getting-started-with-agentic-ai-coding", "kind": "article", "date": "DEC 2026", "title": "Getting Started With Agentic AI Coding: From Chat Prompts to Tool Loops", "description": "A beginner-friendly guide to moving beyond copy-pasting chat snippets into structured, verifiable agentic coding workflows.", "host": "Articles", "url": "/articles/getting-started-with-agentic-ai-coding", "tone": "forest", "thumbnail": "/images/articles/getting-started-with-agentic-ai-coding.png", "sortOrder": 1 },
+    { "id": "a-02", "articleSlug": "building-your-first-mcp-server", "kind": "article", "date": "NOV 2026", "title": "Building Your First Practical MCP Server in TypeScript", "description": "How Model Context Protocol (MCP) servers expose local tools, APIs, and database queries cleanly to Claude Code and other AI clients.", "host": "Articles", "url": "/articles/building-your-first-mcp-server", "tone": "maroon", "thumbnail": "/images/articles/building-your-first-mcp-server.png", "sortOrder": 2 },
+    { "id": "a-03", "articleSlug": "writing-reusable-ai-skills-and-rules", "kind": "article", "date": "OCT 2026", "title": "Writing Reusable AI Skills & Project Rules That Agents Actually Follow", "description": "How to structure SKILL.md files and AGENTS.md rules so your AI coding assistant follows your stack conventions without wasting tokens.", "host": "Articles", "url": "/articles/writing-reusable-ai-skills-and-rules", "tone": "navy", "thumbnail": "/images/articles/writing-reusable-ai-skills-and-rules.png", "sortOrder": 3 },
+    { "id": "a-04", "articleSlug": "md-planning-spec-driven-coding", "kind": "article", "date": "SEP 2026", "title": "MD Planning: Why a 30-Line Markdown Spec Saves Hours of Agent Debugging", "description": "Using lightweight Markdown plans to lock down routes, data shapes, and edge cases before letting an AI agent edit your codebase.", "host": "Articles", "url": "/articles/md-planning-spec-driven-coding", "tone": "brown", "thumbnail": "/images/articles/md-planning-spec-driven-coding.png", "sortOrder": 4 },
+    { "id": "a-05", "articleSlug": "connecting-ai-agents-to-real-databases", "kind": "article", "date": "AUG 2026", "title": "Connecting AI Agents Safely to Real Databases & Private Company APIs", "description": "Practical guardrails for freelance and client projects: read-only defaults, masked env files, parameterized queries, and confirm-first writes.", "host": "Articles", "url": "/articles/connecting-ai-agents-to-real-databases", "tone": "forest", "thumbnail": "/images/articles/connecting-ai-agents-to-real-databases.png", "sortOrder": 5 },
+    { "id": "yt-01", "articleSlug": null, "kind": "video", "date": "AUG 2025", "title": "Creating a Simple and Functional Food Menu Application Using Visual Basic", "description": "Full Visual Basic walkthrough covering project overview, functional logic, and optional custom UI styling.", "host": "YouTube", "url": "https://www.youtube.com/watch?v=ZisEI4Yup4U", "tone": "maroon", "thumbnail": "https://i.ytimg.com/vi/ZisEI4Yup4U/hqdefault.jpg", "sortOrder": 6 },
+    { "id": "yt-02", "articleSlug": null, "kind": "video", "date": "AUG 2025", "title": "How to Install Visual Studio Community", "description": "Step-by-step installation guide for Visual Studio Community, including workarounds for common 2022 installer errors.", "host": "YouTube", "url": "https://www.youtube.com/watch?v=JOJaUBYxe8o", "tone": "navy", "thumbnail": "https://i.ytimg.com/vi/JOJaUBYxe8o/hqdefault.jpg", "sortOrder": 7 },
+    { "id": "yt-03", "articleSlug": null, "kind": "video", "date": "MAR 2025", "title": "Login form with Database", "description": "Complete tutorial building Register, Login, and Home pages connected to a live database from scratch.", "host": "YouTube", "url": "https://www.youtube.com/watch?v=_7MMzZyrmgY", "tone": "brown", "thumbnail": "https://i.ytimg.com/vi/_7MMzZyrmgY/hqdefault.jpg", "sortOrder": 8 },
+    { "id": "yt-04", "articleSlug": null, "kind": "video", "date": "MAR 2025", "title": "Sign Up Form with Database in Java NetBeans", "description": "Wiring up a Java NetBeans sign-up form with the SQL JDBC driver and persisting user registrations.", "host": "YouTube", "url": "https://www.youtube.com/watch?v=QhaVqBhlQQc", "tone": "forest", "thumbnail": "https://i.ytimg.com/vi/QhaVqBhlQQc/hqdefault.jpg", "sortOrder": 9 },
+    { "id": "yt-05", "articleSlug": null, "kind": "video", "date": "FEB 2025", "title": "How To Download Xampp In Windows 10 Tutorial", "description": "Quick setup walkthrough for downloading and installing XAMPP for local PHP and MySQL development on Windows.", "host": "YouTube", "url": "https://www.youtube.com/watch?v=h_s-tEpBOEc", "tone": "maroon", "thumbnail": "https://i.ytimg.com/vi/h_s-tEpBOEc/hqdefault.jpg", "sortOrder": 10 },
+    { "id": "yt-06", "articleSlug": null, "kind": "video", "date": "FEB 2025", "title": "Admin Login System | NetBeans Java", "description": "Building an admin authentication flow in Java using NetBeans with credential checks and dashboard navigation.", "host": "YouTube", "url": "https://www.youtube.com/watch?v=z7qUdw_dfD8", "tone": "navy", "thumbnail": "https://i.ytimg.com/vi/z7qUdw_dfD8/hqdefault.jpg", "sortOrder": 11 },
+    { "id": "yt-07", "articleSlug": null, "kind": "video", "date": "JAN 2025", "title": "NetBeans 8.2 Installation Tutorial", "description": "Complete guide to downloading, configuring, and running NetBeans 8.2 cleanly for Java projects.", "host": "YouTube", "url": "https://www.youtube.com/watch?v=bkQaDkkmtKI", "tone": "brown", "thumbnail": "https://i.ytimg.com/vi/bkQaDkkmtKI/hqdefault.jpg", "sortOrder": 12 },
+    { "id": "yt-08", "articleSlug": null, "kind": "video", "date": "JAN 2025", "title": "Making a Calculator in Java NetBeans", "description": "Designing and coding a functional desktop calculator application in Java NetBeans.", "host": "YouTube", "url": "https://www.youtube.com/watch?v=3IaBu1aeV1o", "tone": "forest", "thumbnail": "https://i.ytimg.com/vi/3IaBu1aeV1o/hqdefault.jpg", "sortOrder": 13 },
+    { "id": "yt-09", "articleSlug": null, "kind": "video", "date": "JAN 2025", "title": "Maven Error in NetBeans Tutorial", "description": "Fixing common Maven build and dependency errors when creating or running Java projects in NetBeans.", "host": "YouTube", "url": "https://www.youtube.com/watch?v=bfPBgEyUmt8", "tone": "maroon", "thumbnail": "https://i.ytimg.com/vi/bfPBgEyUmt8/hqdefault.jpg", "sortOrder": 14 },
+    { "id": "yt-10", "articleSlug": null, "kind": "video", "date": "NOV 2024", "title": "How to install 2077 Theme in Discord (Inspired by VS Code Theme)", "description": "Customizing Discord with the VS Code-inspired 2077 theme using Vencord.", "host": "YouTube", "url": "https://www.youtube.com/watch?v=JPa1tn7sMs8", "tone": "navy", "thumbnail": "https://i.ytimg.com/vi/JPa1tn7sMs8/hqdefault.jpg", "sortOrder": 15 }
+  ],
+  "articles": [
+    {
+      "id": "art-01",
+      "slug": "getting-started-with-agentic-ai-coding",
+      "date": "DEC 2026",
+      "readTime": "6 min read",
+      "title": "Getting Started With Agentic AI Coding: From Chat Prompts to Tool Loops",
+      "description": "A beginner-friendly guide to moving beyond copy-pasting chat snippets into structured, verifiable agentic coding workflows.",
+      "tone": "forest",
+      "tags": ["Agentic AI", "Beginner Guide", "Workflow"],
+      "thumbnail": "/images/articles/getting-started-with-agentic-ai-coding.png",
+      "published": true,
+      "sortOrder": 1,
+      "sections": [
+        {
+          "heading": "What Actually Makes Coding 'Agentic'",
+          "paragraphs": [
+            "Standard AI chat stops at generating text: you ask a question, copy a snippet, paste it into your editor, and manually fix whatever broke. Agentic coding closes that loop by letting the model read your repository, edit files directly, run your build or test suite, read the actual error output, and iterate until the checks pass.",
+            "The shift for beginners is moving from 'write me a login page' to giving the agent clear context, tight constraints, and a concrete verification command."
+          ]
+        },
+        {
+          "heading": "The 4-Step Loop Every Beginner Should Use",
+          "paragraphs": [
+            "When I guide newer developers into agentic coding, almost every bad session happens because they skip step 1 or step 4."
+          ],
+          "bullets": [
+            "Inspect first: let the agent read package.json, config files, and existing patterns before writing a single line.",
+            "Scope one slice: ask for one feature, route, or bug fix per turn instead of rewriting an entire app at once.",
+            "Verify with real commands: always run typecheck, unit tests, or a dev server check after edits.",
+            "Review the diff yourself: treat the agent like a fast junior teammate—never commit code you haven't read."
+          ]
+        },
+        {
+          "heading": "A Prompt Template That Works Consistently",
+          "paragraphs": [
+            "Short, specific prompts outperform long vague paragraphs every time. Name the files, the expected behavior, and the check command:"
+          ],
+          "code": "Goal: Add a /health API route returning { status: \"ok\", uptime }.\nFiles: Follow the pattern in src/app/api/.\nConstraints: Zero new dependencies, strict TypeScript.\nVerify: Run bun run test and curl http://localhost:3000/api/health."
+        }
+      ]
+    },
+    {
+      "id": "art-02",
+      "slug": "building-your-first-mcp-server",
+      "date": "NOV 2026",
+      "readTime": "7 min read",
+      "title": "Building Your First Practical MCP Server in TypeScript",
+      "description": "How Model Context Protocol (MCP) servers expose local tools, APIs, and database queries cleanly to Claude Code and other AI clients.",
+      "tone": "maroon",
+      "tags": ["MCP", "TypeScript", "Tooling"],
+      "thumbnail": "/images/articles/building-your-first-mcp-server.png",
+      "published": true,
+      "sortOrder": 2,
+      "sections": [
+        {
+          "heading": "Why MCP Exists",
+          "paragraphs": [
+            "Before Model Context Protocol (MCP), connecting an AI assistant to a local SQL database, an internal company API, or a custom utility meant writing one-off glue scripts for every editor. MCP standardizes how an AI client discovers tools, validates JSON input schemas, and receives structured results over stdio or HTTP.",
+            "In client projects, I use small focused MCP servers to turn repetitive manual checks—like inspecting staging tables, checking logs, or validating config diffs—into safe, repeatable tool calls."
+          ]
+        },
+        {
+          "heading": "Design Small, Predictable Tools",
+          "paragraphs": [
+            "The most common mistake in custom MCP servers is exposing one giant 'do_everything' tool or dumping 50 KB of raw JSON back into the model's context window."
+          ],
+          "bullets": [
+            "Separate read tools from write tools (e.g., list_tables vs. update_record).",
+            "Keep input schemas strict with Zod or JSON Schema so invalid arguments fail early.",
+            "Return concise, structured summaries instead of raw unbounded payloads.",
+            "Mask secrets, tokens, and credentials before returning output to the model."
+          ]
+        },
+        {
+          "heading": "Minimal Tool Registration Pattern",
+          "paragraphs": [
+            "A single focused tool with clear descriptions and bounded output is easier for any LLM to call accurately:"
+          ],
+          "code": "server.tool(\n  \"check_service_health\",\n  { url: z.string().url() },\n  async ({ url }) => {\n    const start = performance.now();\n    const res = await fetch(url, { signal: AbortSignal.timeout(5000) });\n    const ms = Math.round(performance.now() - start);\n    return {\n      content: [{ type: \"text\", text: JSON.stringify({ status: res.status, ms }) }],\n    };\n  }\n);"
+        }
+      ]
+    },
+    {
+      "id": "art-03",
+      "slug": "writing-reusable-ai-skills-and-rules",
+      "date": "OCT 2026",
+      "readTime": "5 min read",
+      "title": "Writing Reusable AI Skills & Project Rules That Agents Actually Follow",
+      "description": "How to structure SKILL.md files and AGENTS.md rules so your AI coding assistant follows your stack conventions without wasting tokens.",
+      "tone": "navy",
+      "tags": ["Skills", "AGENTS.md", "Productivity"],
+      "thumbnail": "/images/articles/writing-reusable-ai-skills-and-rules.png",
+      "published": true,
+      "sortOrder": 3,
+      "sections": [
+        {
+          "heading": "Why Long Instruction Files Get Ignored",
+          "paragraphs": [
+            "When developers first discover AGENTS.md or custom skills, they often paste a 500-line wishlist of vague preferences ('write clean code', 'follow best practices'). That eats context window tokens on every turn and dilutes the rules that actually matter.",
+            "Good skills are short, task-specific playbooks that load only when needed."
+          ]
+        },
+        {
+          "heading": "What Belongs in a Skill vs. Global Rules",
+          "paragraphs": [
+            "Split your instructions into two layers so your agent stays fast and accurate:"
+          ],
+          "bullets": [
+            "Global rules (AGENTS.md): hard constraints that apply everywhere—package manager, secret-handling rules, confirm-before-delete guards, and test commands.",
+            "Skills (SKILL.md): step-by-step workflows for recurring jobs like database migrations, deployment checklists, Laravel API scaffolding, or UI QA audits.",
+            "Include concrete examples: show one exact command or file layout rather than three paragraphs of theory."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "art-04",
+      "slug": "md-planning-spec-driven-coding",
+      "date": "SEP 2026",
+      "readTime": "5 min read",
+      "title": "MD Planning: Why a 30-Line Markdown Spec Saves Hours of Agent Debugging",
+      "description": "Using lightweight Markdown plans to lock down routes, data shapes, and edge cases before letting an AI agent edit your codebase.",
+      "tone": "brown",
+      "tags": ["MD Planning", "Architecture", "Next.js"],
+      "thumbnail": "/images/articles/md-planning-spec-driven-coding.png",
+      "published": true,
+      "sortOrder": 4,
+      "sections": [
+        {
+          "heading": "The Hidden Cost of Jumping Straight to Code",
+          "paragraphs": [
+            "AI agents are fast at writing files, which makes it tempting to skip planning. When requirements are ambiguous, the agent guesses—and you end up spending three times longer untangling mismatched API shapes, duplicate components, or broken routes.",
+            "Spending five minutes writing a 30-line Markdown plan fixes 90% of that drift."
+          ]
+        },
+        {
+          "heading": "The 4 Sections I Put in Every MD Plan",
+          "paragraphs": ["Keep the spec short enough to read in 30 seconds:"],
+          "bullets": [
+            "Goal & Non-Goals: what ships in this iteration and what stays untouched.",
+            "Data & Routes: exact TypeScript interfaces, DB columns, or URL paths.",
+            "Files to Touch: list the specific files to create or edit so the agent doesn't wander.",
+            "Done Criteria: exact test commands and manual browser checks that prove it works."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "art-05",
+      "slug": "connecting-ai-agents-to-real-databases",
+      "date": "AUG 2026",
+      "readTime": "6 min read",
+      "title": "Connecting AI Agents Safely to Real Databases & Private Company APIs",
+      "description": "Practical guardrails for freelance and client projects: read-only defaults, masked env files, parameterized queries, and confirm-first writes.",
+      "tone": "forest",
+      "tags": ["Security", "Databases", "Freelance"],
+      "thumbnail": "/images/articles/connecting-ai-agents-to-real-databases.png",
+      "published": true,
+      "sortOrder": 5,
+      "sections": [
+        {
+          "heading": "Never Give an Agent Unrestricted Production Access",
+          "paragraphs": [
+            "When building AI utilities for private companies, the hardest part is rarely the prompt—it is making sure an automated tool cannot accidentally drop a table, leak an API key into chat logs, or mutate production records without approval.",
+            "Safety has to be enforced in code at the tool layer, not just requested politely in a system prompt."
+          ]
+        },
+        {
+          "heading": "My Default Guardrail Checklist",
+          "paragraphs": [
+            "Every database or API integration I build for an agent follows these rules:"
+          ],
+          "bullets": [
+            "Read-only by default: separate read queries from write mutations and gate destructive actions behind an explicit user-confirmed flag.",
+            "Parameterized queries only: never interpolate model-generated strings directly into SQL.",
+            "Masked secrets: read .env files with values masked by default so keys never enter prompt transcripts or logs.",
+            "Local & staging first: test migrations and seed scripts against local MySQL, PostgreSQL, or SQLite snapshots before touching live environments."
+          ]
+        }
+      ]
+    }
+  ],
+  "studyTracks": [
+    {
+      "id": "go",
+      "name": "Go (Golang)",
+      "tagline": "Compiled backend services, concurrency primitives, and single-binary CLIs",
+      "tone": "navy",
+      "why": "Most of my backend work so far has been in Node.js, Bun, Python (FastAPI/Django), Laravel, and .NET. Go fills the gap when I want fast compile times, predictable memory usage, a strong standard library (net/http, encoding/json, context), and single static binaries without a runtime VM.",
+      "focusAreas": [
+        "Goroutines, channels, select, and sync primitives (WaitGroup, Mutex, errgroup)",
+        "Context cancellation, deadlines, and graceful HTTP server shutdown",
+        "Implicit interfaces, struct composition, and explicit error wrapping (errors.Is / errors.As)",
+        "Standard library net/http routing, middleware patterns, and database/sql with PostgreSQL",
+        "Testing with testing, table-driven tests, benchmarks (-bench), and race detector (-race)"
+      ],
+      "buildTargets": [
+        "Concurrent HTTP health checker & latency profiler CLI",
+        "REST + WebSocket API service backed by PostgreSQL & Docker",
+        "Background job worker pool with graceful shutdown and retry queues"
+      ],
+      "resources": [
+        { "label": "A Tour of Go", "url": "https://go.dev/tour/" },
+        { "label": "Effective Go", "url": "https://go.dev/doc/effective_go" },
+        { "label": "Go by Example", "url": "https://gobyexample.com/" }
+      ],
+      "sortOrder": 1
+    },
+    {
+      "id": "rust",
+      "name": "Rust",
+      "tagline": "Memory safety without a garbage collector, zero-cost abstractions, and systems tooling",
+      "tone": "brown",
+      "why": "Coming from C++, C#, and TypeScript, I want to learn how Rust guarantees memory and thread safety at compile time instead of relying on a garbage collector or manual free(). It is also directly relevant to modern dev tooling, WebAssembly, and high-throughput CLI/backend engines.",
+      "focusAreas": [
+        "Ownership, move semantics, borrowing (&T / &mut T), and explicit lifetimes",
+        "Enums, pattern matching, Option<T>, Result<T, E>, and error propagation (?)",
+        "Traits, generics, iterators, and Cargo workspaces/crates",
+        "Async Rust with Tokio, HTTP services with Axum, and serialization with Serde",
+        "Profiling memory layout, stack vs. heap allocation (Box, Rc, Arc), and FFI/WASM basics"
+      ],
+      "buildTargets": [
+        "Fast local file/log search CLI using clap and parallel directory traversal",
+        "Axum + SQLx JSON API benchmarked side-by-side against Go and Bun",
+        "Small WebAssembly module compiled with wasm-pack and called from Next.js"
+      ],
+      "resources": [
+        { "label": "The Rust Programming Language", "url": "https://doc.rust-lang.org/book/" },
+        { "label": "Rust by Example", "url": "https://doc.rust-lang.org/rust-by-example/" },
+        { "label": "Rustlings Exercises", "url": "https://github.com/rust-lang/rustlings" }
+      ],
+      "sortOrder": 2
+    }
+  ],
+  "comparisonRows": [
+    { "id": "cmp-memory", "dimension": "Memory Model", "go": "Garbage collected (low-latency concurrent GC)", "rust": "Compile-time ownership & borrow checker (no GC)", "sortOrder": 1 },
+    { "id": "cmp-concurrency", "dimension": "Concurrency", "go": "Goroutines + channels built into the language runtime", "rust": "Send/Sync type-level thread safety + async/await (Tokio)", "sortOrder": 2 },
+    { "id": "cmp-errors", "dimension": "Error Handling", "go": "Multiple return values (value, err) with explicit checks", "rust": "Algebraic Result<T, E> enum with ? propagation", "sortOrder": 3 },
+    { "id": "cmp-usage", "dimension": "Where I'll Use It", "go": "Networked APIs, microservices, DevOps CLIs, worker pools", "rust": "Performance-critical CLIs, parsers, WASM modules, systems code", "sortOrder": 4 }
+  ]
+}

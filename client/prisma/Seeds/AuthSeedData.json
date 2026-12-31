@@ -1,0 +1,45 @@
+{
+  "defaultPortrait": "https://res.cloudinary.com/dbob1wota/image/upload/f_auto,q_auto:good,w_720,c_limit/8847D2E8-EEA2-49D5-9A36-45DEB2C2974E_v9nalq.jpg",
+  "resources": [
+    "profile",
+    "hero_photos",
+    "socials",
+    "experiences",
+    "education",
+    "tech_stack",
+    "projects",
+    "content",
+    "articles",
+    "study_tracks",
+    "comparison_rows",
+    "media",
+    "admins"
+  ],
+  "actions": ["read", "create", "update", "delete"],
+  "roles": [
+    {
+      "name": "SUPER_ADMIN",
+      "description": "Full system access including admin & role management.",
+      "isSystem": true,
+      "grantAll": true,
+      "excludeResources": [],
+      "allowedActions": ["read", "create", "update", "delete"]
+    },
+    {
+      "name": "EDITOR",
+      "description": "Create, edit, and delete portfolio content & media.",
+      "isSystem": true,
+      "grantAll": false,
+      "excludeResources": ["admins"],
+      "allowedActions": ["read", "create", "update", "delete"]
+    },
+    {
+      "name": "VIEWER",
+      "description": "Read-only access to the admin dashboard.",
+      "isSystem": true,
+      "grantAll": false,
+      "excludeResources": ["admins"],
+      "allowedActions": ["read"]
+    }
+  ]
+}
