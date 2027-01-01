@@ -81,6 +81,54 @@ fn default_message_status() -> String {
     "new".to_string()
 }
 
+fn default_true() -> bool {
+    true
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ServiceOfferingDoc {
+    #[serde(default)]
+    pub id: String,
+    #[serde(default)]
+    pub profile_id: String,
+    #[serde(default)]
+    pub owner_admin_id: String,
+    pub number: String,
+    pub title: String,
+    pub tagline: String,
+    pub description: String,
+    #[serde(default)]
+    pub deliverables: Vec<String>,
+    pub turnaround: String,
+    pub ideal_for: String,
+    pub cta_subject: String,
+    pub tone: String,
+    #[serde(default = "default_true")]
+    pub active: bool,
+    #[serde(default)]
+    pub sort_order: i32,
+    #[serde(default = "Utc::now")]
+    pub updated_at: DateTime<Utc>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct GuestbookEntryDoc {
+    #[serde(default)]
+    pub id: String,
+    pub name: String,
+    #[serde(default)]
+    pub handle: Option<String>,
+    #[serde(default)]
+    pub website: Option<String>,
+    pub message: String,
+    #[serde(default = "default_true")]
+    pub approved: bool,
+    #[serde(default = "Utc::now")]
+    pub created_at: DateTime<Utc>,
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct PortfolioBundleResponse {
@@ -95,4 +143,6 @@ pub struct PortfolioBundleResponse {
     pub articles: Vec<ArticleDoc>,
     pub study_tracks: Vec<StudyTrackDoc>,
     pub comparison_rows: Vec<ComparisonRowDoc>,
+    #[serde(default)]
+    pub services: Vec<ServiceOfferingDoc>,
 }

@@ -98,3 +98,28 @@ export interface ComparisonRow {
   go: string;
   rust: string;
 }
+
+export interface ServiceOffering {
+  id: string;
+  number: string;
+  title: string;
+  tagline: string;
+  description: string;
+  deliverables: string[];
+  turnaround: string;
+  idealFor: string;
+  ctaSubject: string;
+  tone: ToneKey;
+  active?: boolean;
+  sortOrder?: number;
+}
+
+export interface GuestbookEntry {
+  id: string;
+  name: string;
+  handle?: string | null;
+  website?: string | null;
+  message: string;
+  approved: boolean;
+  createdAt: string;
+}

@@ -10,7 +10,9 @@ export type RouteGroupKey =
   | "about"
   | "tech-stack"
   | "projects"
+  | "services"
   | "content"
+  | "guestbook"
   | "nextup"
   | "analytics"
   | "team";
@@ -60,6 +62,12 @@ export const ROUTE_GROUPS: RouteGroup[] = [
     sections: [{ key: "projects", label: "Projects" }],
   },
   {
+    key: "services",
+    navLabel: "services",
+    publicHref: "/services",
+    sections: [{ key: "services", label: "Services" }],
+  },
+  {
     key: "content",
     navLabel: "content",
     publicHref: "/content",
@@ -67,6 +75,12 @@ export const ROUTE_GROUPS: RouteGroup[] = [
       { key: "content", label: "Posts & Videos" },
       { key: "articles", label: "Articles" },
     ],
+  },
+  {
+    key: "guestbook",
+    navLabel: "guestbook",
+    publicHref: "/guestbook",
+    sections: [{ key: "guestbook", label: "Guestbook" }],
   },
   {
     key: "nextup",

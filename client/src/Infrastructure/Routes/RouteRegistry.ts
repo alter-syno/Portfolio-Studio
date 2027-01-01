@@ -14,6 +14,8 @@ export const RUST_API_ROUTES = {
     `/api/v1/articles/slug/${encodeURIComponent(slug)}`,
   studyTracks: "/api/v1/study-tracks",
   comparisonRows: "/api/v1/comparison-rows",
+  services: "/api/v1/services",
+  guestbook: "/api/v1/guestbook",
   auditLogs: "/api/v1/audit-logs",
   contactMessages: "/api/v1/contact-messages",
   analyticsEvents: "/api/v1/analytics/events",
@@ -34,7 +36,9 @@ export type PortfolioResourceKey =
   | "content"
   | "articles"
   | "study-tracks"
-  | "comparison-rows";
+  | "comparison-rows"
+  | "services"
+  | "guestbook";
 
 export const RESOURCE_TO_RUST_PATH: Record<PortfolioResourceKey, string> = {
   profile: RUST_API_ROUTES.profile,
@@ -48,6 +52,8 @@ export const RESOURCE_TO_RUST_PATH: Record<PortfolioResourceKey, string> = {
   articles: RUST_API_ROUTES.articles,
   "study-tracks": RUST_API_ROUTES.studyTracks,
   "comparison-rows": RUST_API_ROUTES.comparisonRows,
+  services: RUST_API_ROUTES.services,
+  guestbook: RUST_API_ROUTES.guestbook,
 };
 
 export const RESOURCE_TO_PERMISSION: Record<PortfolioResourceKey, string> = {
@@ -62,6 +68,8 @@ export const RESOURCE_TO_PERMISSION: Record<PortfolioResourceKey, string> = {
   articles: "articles",
   "study-tracks": "study_tracks",
   "comparison-rows": "comparison_rows",
+  services: "projects",
+  guestbook: "content",
 };
 
 export const ADMIN_CLIENT_ROUTES = {
@@ -81,6 +89,7 @@ export const ADMIN_CLIENT_ROUTES = {
 
 export const PUBLIC_API_ROUTES = {
   contact: "/api/contact",
+  guestbook: "/api/guestbook",
   analyticsCollect: "/api/analytics/collect",
   analyticsPublic: (range: string) =>
     `/api/analytics/public?range=${encodeURIComponent(range)}`,

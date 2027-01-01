@@ -9,8 +9,8 @@ use thiserror::Error;
 
 use crate::models::{
     ArticleDoc, AuditLogDoc, ComparisonRowDoc, ContactMessageDoc, ContentItemDoc, EducationDoc,
-    ExperienceDoc, HeroPhotoDoc, ProjectDoc, SiteProfileDoc, SocialLinkDoc, StudyTrackDoc,
-    TechStackDoc, PRIMARY_PROFILE_ID,
+    ExperienceDoc, GuestbookEntryDoc, HeroPhotoDoc, ProjectDoc, ServiceOfferingDoc, SiteProfileDoc,
+    SocialLinkDoc, StudyTrackDoc, TechStackDoc, PRIMARY_PROFILE_ID,
 };
 
 #[derive(Debug, Error)]
@@ -72,6 +72,12 @@ impl PortfolioRepository {
     pub fn contact_messages(&self) -> Collection<ContactMessageDoc> {
         self.db.collection("contact_messages")
     }
+    pub fn services(&self) -> Collection<ServiceOfferingDoc> {
+        self.db.collection("services")
+    }
+    pub fn guestbook_entries(&self) -> Collection<GuestbookEntryDoc> {
+        self.db.collection("guestbook_entries")
+    }
 
     async fn create_unique_index<T: Send + Sync>(
         col: Collection<T>,
@@ -130,6 +136,10 @@ impl PortfolioRepository {
             Self::create_sort_index(self.comparison_rows(), doc! { "profileId": 1, "sortOrder": 1 }, "idx_cmp_sort"),
             Self::create_sort_index(self.audit_logs(), doc! { "createdAt": -1, "resource": 1 }, "idx_audit_created_res"),
             Self::create_sort_index(self.contact_messages(), doc! { "createdAt": -1, "status": 1 }, "idx_contact_created_status"),
+            Self::create_unique_index(self.services(), doc! { "id": 1 }, "idx_services_id"),
+            Self::create_sort_index(self.services(), doc! { "profileId": 1, "active": 1, "sortOrder": 1 }, "idx_services_active_sort"),
+            Self::create_unique_index(self.guestbook_entries(), doc! { "id": 1 }, "idx_guestbook_id"),
+            Self::create_sort_index(self.guestbook_entries(), doc! { "approved": 1, "createdAt": -1 }, "idx_guestbook_approved_created"),
         )?;
 
         Ok(())
@@ -232,6 +242,55 @@ impl PortfolioRepository {
 
     pub async fn delete_contact_message(&self, id: &str) -> Result<(), RepositoryError> {
         let res = self.contact_messages().delete_one(doc! { "id": id }).await?;
+        if res.deleted_count == 0 {
+            return Err(RepositoryError::NotFound);
+        }
+        Ok(())
+    }
+
+    pub async fn insert_guestbook_entry(
+        &self,
+        entry: &GuestbookEntryDoc,
+    ) -> Result<(), RepositoryError> {
+        self.guestbook_entries().insert_one(entry).await?;
+        Ok(())
+    }
+
+    pub async fn upsert_guestbook_entry(
+        &self,
+        entry: &GuestbookEntryDoc,
+    ) -> Result<(), RepositoryError> {
+        self.guestbook_entries()
+            .replace_one(doc! { "id": &entry.id }, entry)
+            .with_options(ReplaceOptions::builder().upsert(true).build())
+            .await?;
+        Ok(())
+    }
+
+    pub async fn list_guestbook_entries(
+        &self,
+        only_approved: bool,
+        limit: i64,
+    ) -> Result<Vec<GuestbookEntryDoc>, RepositoryError> {
+        let filter = if only_approved {
+            doc! { "approved": true }
+        } else {
+            doc! {}
+        };
+        let opts = FindOptions::builder()
+            .sort(doc! { "createdAt": -1 })
+            .limit(limit.clamp(1, 200))
+            .build();
+        let cursor = self.guestbook_entries().find(filter).with_options(opts).await?;
+        let items: Vec<GuestbookEntryDoc> = cursor.try_collect().await?;
+        Ok(items)
+    }
+
+    pub async fn delete_guestbook_entry(&self, id: &str) -> Result<(), RepositoryError> {
+        let res = self
+            .guestbook_entries()
+            .delete_one(doc! { "id": id })
+            .await?;
         if res.deleted_count == 0 {
             return Err(RepositoryError::NotFound);
         }

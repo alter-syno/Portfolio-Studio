@@ -1,8 +1,8 @@
 use chrono::{DateTime, Utc};
 use portfolio_server::{
     models::{
-        ArticleDoc, ComparisonRowDoc, ContentItemDoc, ProjectDoc, StudyTrackDoc, TechStackDoc,
-        PRIMARY_PROFILE_ID,
+        ArticleDoc, ComparisonRowDoc, ContentItemDoc, GuestbookEntryDoc, ProjectDoc,
+        ServiceOfferingDoc, StudyTrackDoc, TechStackDoc, PRIMARY_PROFILE_ID,
     },
     repositories::PortfolioRepository,
 };
@@ -120,6 +120,40 @@ pub async fn seed_catalog_and_content(
             updated_at: now,
         };
         repo.upsert_by_id(&repo.comparison_rows(), &doc_val.id, &doc_val).await?;
+    }
+
+    for srv in &bundle.services {
+        let doc_val = ServiceOfferingDoc {
+            id: srv.id.clone(),
+            profile_id: PRIMARY_PROFILE_ID.into(),
+            owner_admin_id: owner.to_string(),
+            number: srv.number.clone(),
+            title: srv.title.clone(),
+            tagline: srv.tagline.clone(),
+            description: srv.description.clone(),
+            deliverables: srv.deliverables.clone(),
+            turnaround: srv.turnaround.clone(),
+            ideal_for: srv.ideal_for.clone(),
+            cta_subject: srv.cta_subject.clone(),
+            tone: srv.tone.clone(),
+            active: srv.active,
+            sort_order: srv.sort_order,
+            updated_at: now,
+        };
+        repo.upsert_by_id(&repo.services(), &doc_val.id, &doc_val).await?;
+    }
+
+    for gb in &bundle.guestbook_entries {
+        let doc_val = GuestbookEntryDoc {
+            id: gb.id.clone(),
+            name: gb.name.clone(),
+            handle: gb.handle.clone(),
+            website: gb.website.clone(),
+            message: gb.message.clone(),
+            approved: gb.approved,
+            created_at: now,
+        };
+        repo.upsert_guestbook_entry(&doc_val).await?;
     }
 
     Ok(())

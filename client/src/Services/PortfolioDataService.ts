@@ -8,6 +8,7 @@ import {
   EXPERIENCES,
   HERO_PHOTOS,
   PROJECTS,
+  SERVICES,
   SITE_PROFILE,
   SOCIAL_LINKS,
   STUDY_TRACKS,
@@ -21,6 +22,7 @@ import type {
   ExperienceItem,
   HeroPhoto,
   ProjectItem,
+  ServiceOffering,
   SocialLink,
   StudyTrack,
   TechStackGroup,
@@ -71,6 +73,7 @@ export interface PortfolioBundle {
   articles: ArticleEntry[];
   studyTracks: StudyTrack[];
   comparisonRows: ComparisonRow[];
+  services: ServiceOffering[];
 }
 
 function getFallbackBundle(): PortfolioBundle {
@@ -86,6 +89,7 @@ function getFallbackBundle(): PortfolioBundle {
     articles: ARTICLES,
     studyTracks: STUDY_TRACKS,
     comparisonRows: COMPARISON_ROWS,
+    services: SERVICES,
   };
 }
 
@@ -105,6 +109,7 @@ export class PortfolioDataService {
         articles?: ArticleEntry[];
         studyTracks?: StudyTrack[];
         comparisonRows?: ComparisonRow[];
+        services?: ServiceOffering[];
       }>({
         method: "GET",
         path: RUST_API_ROUTES.bundle,
@@ -136,6 +141,7 @@ export class PortfolioDataService {
         comparisonRows: raw.comparisonRows?.length
           ? raw.comparisonRows
           : fallback.comparisonRows,
+        services: raw.services?.length ? raw.services : fallback.services,
       };
     } catch {
       return getFallbackBundle();

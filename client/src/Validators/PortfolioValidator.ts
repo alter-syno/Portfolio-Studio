@@ -1,5 +1,9 @@
 import { z } from "zod";
 import type { PortfolioResourceKey } from "@/Infrastructure/Routes/RouteRegistry";
+import {
+  GuestbookAdminSchema,
+  ServiceOfferingSchema,
+} from "@/Validators/CommunityValidator";
 
 const ToneSchema = z.enum(["forest", "maroon", "navy", "brown"]);
 
@@ -237,4 +241,6 @@ export const RESOURCE_VALIDATORS: Record<PortfolioResourceKey, z.ZodTypeAny> = {
   articles: ArticlePayloadSchema,
   "study-tracks": StudyTrackPayloadSchema,
   "comparison-rows": ComparisonRowPayloadSchema,
+  services: ServiceOfferingSchema,
+  guestbook: GuestbookAdminSchema,
 };

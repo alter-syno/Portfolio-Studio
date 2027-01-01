@@ -10,7 +10,7 @@ export const DEFAULT_TEMPLATES: Record<PortfolioResourceKey, FormRecord> = {
     email: "contact@jhonladines.top",
     githubUrl: "https://github.com/alter-syno",
     blogUrl: "/articles",
-    cvUrl: "/cv-placeholder.pdf",
+    cvUrl: "/Jhon-Ladines-CV.pdf",
     heroBio: "",
     aboutShortBio: "",
     aboutLongBio: [""],
@@ -109,6 +109,26 @@ export const DEFAULT_TEMPLATES: Record<PortfolioResourceKey, FormRecord> = {
     rust: "Zero-cost abstractions",
     sortOrder: 1,
   },
+  services: {
+    number: "05",
+    title: "New Service",
+    tagline: "Concise value statement",
+    description: "Detailed scope of what is delivered.",
+    deliverables: ["Typed implementation", "Documentation & handoff"],
+    turnaround: "1 – 2 weeks",
+    idealFor: "Startups & teams",
+    ctaSubject: "Inquiry: New Service",
+    tone: "forest",
+    active: true,
+    sortOrder: 5,
+  },
+  guestbook: {
+    name: "Visitor",
+    handle: "",
+    website: "",
+    message: "Great portfolio!",
+    approved: true,
+  },
 };
 
 export function getRecordPrimaryLabel(item: FormRecord): string {
@@ -129,6 +149,7 @@ export function getRecordSecondaryLabel(item: FormRecord): string {
   return String(
     item.tagline ??
       item.description ??
+      item.message ??
       item.company ??
       item.institution ??
       item.handle ??

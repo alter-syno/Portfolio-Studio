@@ -10,7 +10,9 @@ use tower_http::cors::{AllowOrigin, CorsLayer};
 use tower_http::trace::TraceLayer;
 
 use crate::config::AppConfig;
-use crate::controllers::{AnalyticsController, AppState, PortfolioController};
+use crate::controllers::{
+    AnalyticsController, AppState, PortfolioCommunityController, PortfolioController,
+};
 use crate::security::{client_only_middleware, ClientSecurityGuard};
 
 pub struct RouteRegistry;
@@ -155,6 +157,26 @@ impl RouteRegistry {
             .route(
                 "/contact-messages/{id}",
                 axum::routing::delete(PortfolioController::delete_contact_message),
+            )
+            .route(
+                "/services",
+                get(PortfolioCommunityController::list_services)
+                    .post(PortfolioCommunityController::create_service),
+            )
+            .route(
+                "/services/{id}",
+                put(PortfolioCommunityController::update_service)
+                    .delete(PortfolioCommunityController::delete_service),
+            )
+            .route(
+                "/guestbook",
+                get(PortfolioCommunityController::list_guestbook)
+                    .post(PortfolioCommunityController::create_guestbook_entry),
+            )
+            .route(
+                "/guestbook/{id}",
+                put(PortfolioCommunityController::update_guestbook_entry)
+                    .delete(PortfolioCommunityController::delete_guestbook_entry),
             )
             .route(
                 "/analytics/events",

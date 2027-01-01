@@ -15,8 +15,10 @@ const PRIMARY_NAV_ITEMS = [
 ];
 
 const MORE_NAV_ITEMS = [
+  { label: "services", href: "/services", mobileOnly: false },
   { label: "content", href: "/content", mobileOnly: false },
   { label: "articles", href: "/articles", mobileOnly: false },
+  { label: "guestbook", href: "/guestbook", mobileOnly: false },
   { label: "stats", href: "/stats", mobileOnly: false },
   { label: "next up", href: "/nextup", mobileOnly: false },
   { label: "contact", href: "/contact", mobileOnly: true },

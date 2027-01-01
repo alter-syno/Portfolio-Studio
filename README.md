@@ -48,9 +48,9 @@ Portfolio-Nextjs/
 
 ## Key Features
 
-- **Editorial Public Experience:** Home, About Me, Tech Stack, Projects, Content, Articles (with custom editorial covers), Next Up, Contact, and a full-viewport 404 page.
+- **Editorial Public Experience:** Home, About Me (with 1-page ATS-friendly CV download), Tech Stack, Projects, Services (`/services`), Content, Articles (with custom editorial covers), Guestbook (`/guestbook`), Public Stats (`/stats` with 53-week GitHub contribution tiles), Next Up, Contact (with `?subject=` prefill), and a full-viewport 404 page.
 - **Interactive Mascot & Motion:** Draggable elastic-rope Claude mascot with 60fps damped spring physics and Web Animations `playbackRate` ramping; lightweight `LazyMotion` Framer Motion primitives across all pages.
-- **Hidden Admin Studio (`/admin`):** `noindex` protected dashboard with role-based access control (`SUPER_ADMIN`, `EDITOR`, `VIEWER`), Credentials + Google OAuth login, typed CRUD forms, deferred Cloudinary photo uploads, confirmation dialogs, toast animations, and MongoDB + PostgreSQL audit logs.
+- **Hidden Admin Studio (`/admin`):** `noindex` protected dashboard with role-based access control (`SUPER_ADMIN`, `EDITOR`, `VIEWER`), Credentials + Google OAuth login, typed CRUD forms (including Services management and Guestbook moderation), deferred Cloudinary photo uploads, confirmation dialogs, toast animations, and MongoDB + PostgreSQL audit logs.
 - **Built-In Web Analytics:** Umami/GA-style cookieless pageview tracking across public and admin routes stored in indexed MongoDB (`analytics_events`), with visitor IP resolution, traffic charts, top pages, referrers, devices, browsers, OS, and recent visit logs in `/admin`.
 - **Zero-Trust Backend Security:** The Rust Axum API rejects direct curl/Postman/untrusted calls via HMAC-SHA256 body/path signatures, `X-Internal-Secret`, `X-Client-Id`, ±60s timestamp checks, anti-replay nonces, multi-origin CORS, and per-client rate limiting.
 - **Anti-Spam Contact Pipeline:** Multi-layer rate limiter (per-IP cooldown & window, per-email window, duplicate suppression, global burst shield), honeypot trap, human fill-time check, MongoDB persistence, and editorial Brevo dual emails.

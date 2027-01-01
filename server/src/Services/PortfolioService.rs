@@ -74,6 +74,12 @@ impl PortfolioService {
             doc! {}
         };
 
+        let service_filter = if only_published {
+            doc! { "active": true }
+        } else {
+            doc! {}
+        };
+
         let (
             profile,
             hero_photos,
@@ -86,6 +92,7 @@ impl PortfolioService {
             articles,
             study_tracks,
             comparison_rows,
+            services,
         ) = tokio::try_join!(
             self.repo.get_profile(),
             self.repo.list_sorted(self.repo.hero_photos(), doc! {}),
@@ -98,6 +105,7 @@ impl PortfolioService {
             self.repo.list_sorted(self.repo.articles(), article_filter),
             self.repo.list_sorted(self.repo.study_tracks(), doc! {}),
             self.repo.list_sorted(self.repo.comparison_rows(), doc! {}),
+            self.repo.list_sorted(self.repo.services(), service_filter),
         )?;
 
         let bundle = PortfolioBundleResponse {
@@ -112,6 +120,7 @@ impl PortfolioService {
             articles,
             study_tracks,
             comparison_rows,
+            services,
         };
         if only_published {
             self.cache.set_public(bundle.clone()).await;

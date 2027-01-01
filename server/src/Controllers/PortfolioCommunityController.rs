@@ -1,0 +1,90 @@
+use axum::{
+    extract::{Extension, Path, State},
+    response::Response,
+    Json,
+};
+use serde_json::json;
+
+use crate::controllers::response_helpers::{created_json, ok_json, AppState};
+use crate::models::{GuestbookEntryDoc, ServiceOfferingDoc};
+use crate::security::RlsScope;
+use crate::services::ServiceError;
+
+pub struct PortfolioCommunityController;
+
+impl PortfolioCommunityController {
+    pub async fn list_services(
+        State(state): State<AppState>,
+        Extension(scope): Extension<RlsScope>,
+    ) -> Result<Response, ServiceError> {
+        Ok(ok_json(state.service.list_services(&scope).await?))
+    }
+
+    pub async fn create_service(
+        State(state): State<AppState>,
+        Extension(scope): Extension<RlsScope>,
+        Json(payload): Json<ServiceOfferingDoc>,
+    ) -> Result<Response, ServiceError> {
+        Ok(created_json(
+            state.service.save_service(&scope, payload, false).await?,
+        ))
+    }
+
+    pub async fn update_service(
+        State(state): State<AppState>,
+        Extension(scope): Extension<RlsScope>,
+        Path(id): Path<String>,
+        Json(mut payload): Json<ServiceOfferingDoc>,
+    ) -> Result<Response, ServiceError> {
+        payload.id = id;
+        Ok(ok_json(
+            state.service.save_service(&scope, payload, true).await?,
+        ))
+    }
+
+    pub async fn delete_service(
+        State(state): State<AppState>,
+        Extension(scope): Extension<RlsScope>,
+        Path(id): Path<String>,
+    ) -> Result<Response, ServiceError> {
+        state.service.delete_service(&scope, &id).await?;
+        Ok(ok_json(json!({ "deleted": id })))
+    }
+
+    pub async fn list_guestbook(
+        State(state): State<AppState>,
+        Extension(scope): Extension<RlsScope>,
+    ) -> Result<Response, ServiceError> {
+        Ok(ok_json(state.service.list_guestbook(&scope).await?))
+    }
+
+    pub async fn create_guestbook_entry(
+        State(state): State<AppState>,
+        Json(payload): Json<GuestbookEntryDoc>,
+    ) -> Result<Response, ServiceError> {
+        Ok(created_json(
+            state.service.create_guestbook_entry(payload).await?,
+        ))
+    }
+
+    pub async fn update_guestbook_entry(
+        State(state): State<AppState>,
+        Extension(scope): Extension<RlsScope>,
+        Path(id): Path<String>,
+        Json(mut payload): Json<GuestbookEntryDoc>,
+    ) -> Result<Response, ServiceError> {
+        payload.id = id;
+        Ok(ok_json(
+            state.service.update_guestbook_entry(&scope, payload).await?,
+        ))
+    }
+
+    pub async fn delete_guestbook_entry(
+        State(state): State<AppState>,
+        Extension(scope): Extension<RlsScope>,
+        Path(id): Path<String>,
+    ) -> Result<Response, ServiceError> {
+        state.service.delete_guestbook_entry(&scope, &id).await?;
+        Ok(ok_json(json!({ "deleted": id })))
+    }
+}

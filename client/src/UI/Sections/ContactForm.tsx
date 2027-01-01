@@ -22,6 +22,14 @@ export function ContactForm() {
   const startedAtRef = useRef<number>(Date.now());
 
   useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const presetSubject = params.get("subject");
+    if (presetSubject) {
+      setSubject(presetSubject.slice(0, 140));
+    }
+  }, []);
+
+  useEffect(() => {
     if (cooldownSeconds <= 0) return;
     const id = window.setInterval(() => {
       setCooldownSeconds((prev) => (prev <= 1 ? 0 : prev - 1));

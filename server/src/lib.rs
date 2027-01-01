@@ -13,6 +13,9 @@ pub mod analytics_models;
 #[path = "Validators/PortfolioValidator.rs"]
 pub mod validators;
 
+#[path = "Validators/CommunityValidator.rs"]
+pub mod community_validator;
+
 #[path = "Security/ClientGuard.rs"]
 pub mod security;
 
@@ -28,6 +31,8 @@ pub mod services {
     pub mod portfolio_service;
     #[path = "PortfolioContentService.rs"]
     pub mod portfolio_content_service;
+    #[path = "PortfolioCommunityService.rs"]
+    pub mod portfolio_community_service;
     #[path = "CloudinaryService.rs"]
     pub mod cloudinary_service;
     #[path = "AnalyticsService.rs"]
@@ -46,10 +51,13 @@ pub mod controllers {
     pub mod portfolio_controller;
     #[path = "PortfolioContentController.rs"]
     pub mod portfolio_content_controller;
+    #[path = "PortfolioCommunityController.rs"]
+    pub mod portfolio_community_controller;
     #[path = "AnalyticsController.rs"]
     pub mod analytics_controller;
 
     pub use analytics_controller::AnalyticsController;
+    pub use portfolio_community_controller::PortfolioCommunityController;
     pub use portfolio_controller::PortfolioController;
     pub use response_helpers::AppState;
 }

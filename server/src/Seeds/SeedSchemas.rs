@@ -166,6 +166,34 @@ pub struct ComparisonRowSeed {
 
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase")]
+pub struct ServiceSeed {
+    pub id: String,
+    pub number: String,
+    pub title: String,
+    pub tagline: String,
+    pub description: String,
+    pub deliverables: Vec<String>,
+    pub turnaround: String,
+    pub ideal_for: String,
+    pub cta_subject: String,
+    pub tone: String,
+    pub active: bool,
+    pub sort_order: i32,
+}
+
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct GuestbookSeed {
+    pub id: String,
+    pub name: String,
+    pub handle: Option<String>,
+    pub website: Option<String>,
+    pub message: String,
+    pub approved: bool,
+}
+
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
 pub struct PortfolioSeedBundle {
     pub local_images: HashMap<String, LocalImageEntry>,
     pub profile: ProfileSeed,
@@ -179,4 +207,8 @@ pub struct PortfolioSeedBundle {
     pub articles: Vec<ArticleSeed>,
     pub study_tracks: Vec<StudyTrackSeed>,
     pub comparison_rows: Vec<ComparisonRowSeed>,
+    #[serde(default)]
+    pub services: Vec<ServiceSeed>,
+    #[serde(default)]
+    pub guestbook_entries: Vec<GuestbookSeed>,
 }

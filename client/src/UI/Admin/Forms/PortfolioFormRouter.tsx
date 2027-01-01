@@ -14,6 +14,7 @@ import {
   ComparisonRowForm,
   StudyTrackForm,
 } from "@/UI/Admin/Forms/NextUpForms";
+import { GuestbookForm, ServiceForm } from "@/UI/Admin/Forms/CommunityForms";
 
 interface PortfolioFormRouterProps {
   resource: PortfolioResourceKey;
@@ -49,5 +50,9 @@ export function PortfolioFormRouter({
       return <StudyTrackForm value={value} onChange={onChange} />;
     case "comparison-rows":
       return <ComparisonRowForm value={value} onChange={onChange} />;
+    case "services":
+      return <ServiceForm value={value} onChange={onChange} />;
+    case "guestbook":
+      return <GuestbookForm value={value} onChange={onChange} />;
   }
 }

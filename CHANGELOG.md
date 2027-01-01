@@ -2,6 +2,17 @@
 
 All notable changes to **Portfolio-Studio** (`https://www.jhonladines.top`) are documented in this file.
 
+## [1.3.0] — 2027-01-01
+
+### Added
+- **Services (`/services`) & Guestbook (`/guestbook`) Full-Stack Features:**
+  - **Rust Axum + MongoDB Backend:** Added `ServiceOfferingDoc` and `GuestbookEntryDoc` models, `CommunityValidator.rs`, `PortfolioCommunityService.rs`, `PortfolioCommunityController.rs`, indexed `services` and `guestbook_entries` collections, bundle integration, `/api/v1/services` + `/api/v1/guestbook` CRUD endpoints, and JSON seed data in `PortfolioSeedData.json`.
+  - **Public `/services` Page:** Editorial availability bar, 4 database-backed service cards (deliverables, turnaround, ideal-for, direct CTA pre-filling `/contact?subject=...`), 3-step process strip, accurate `ServicesPageSkeleton` with decorative elements, full SEO + JSON-LD (`CollectionPage` + `BreadcrumbList`), custom `/icons/services.svg` favicon, and Nano Banana `/og/services.png` (`1200×630`).
+  - **Public `/guestbook` Page & Anti-Spam API (`/api/guestbook`):** Editorial sign-the-book form protected by `ContactRateLimiter`, honeypot trap, fill-time guard, and Zod validation (`CommunityValidator.ts`), paginated community note wall (6 per page), `GuestbookPageSkeleton` / `GuestbookFeedSkeleton`, full SEO + JSON-LD, custom `/icons/guestbook.svg` favicon, and Nano Banana `/og/guestbook.png` (`1200×630`).
+  - **Admin Studio & Navigation Integration:** Added `services` and `guestbook` tabs to both the public navbar `more` dropdown and Admin Studio (`CommunityForms.tsx` with guestbook approval moderation), updated `/sitemap.xml`, and added `CommunityValidator.test.ts` unit tests.
+
+---
+
 ## [1.2.0] — 2027-01-01
 
 ### Upgraded
