@@ -1,15 +1,23 @@
 "use client";
 
 import { useCallback, useEffect, useState, type FormEvent } from "react";
-import { Clock } from "lucide-react";
+import { signOut } from "next-auth/react";
 import type { GuestbookSessionUser } from "@/Auth/NextAuthConfig";
-import { PUBLIC_API_ROUTES } from "@/Infrastructure/Routes/RouteRegistry";
 import { GuestbookSubmissionSchema } from "@/Validators/CommunityValidator";
 import { ConfirmDialog } from "@/UI/Common/ConfirmDialog";
+import { useToast } from "@/UI/Common/ToastProvider";
+import {
+  deleteGuestbookNote,
+  fetchGuestbookEntries,
+  postGuestbookNote,
+  putGuestbookNote,
+  reactGuestbookNote,
+} from "@/UI/Sections/GuestbookApi";
 import { GuestbookAuthBanner } from "@/UI/Sections/GuestbookAuthBanner";
 import {
   GuestbookFeed,
   type GuestbookViewEntry,
+  type PendingEditDraft,
 } from "@/UI/Sections/GuestbookFeed";
 import { GuestbookFormCard } from "@/UI/Sections/GuestbookFormCard";
 
@@ -22,6 +30,7 @@ export function GuestbookClient({
   initialUser: GuestbookSessionUser | null;
   githubEnabled: boolean;
 }) {
+  const { pushToast } = useToast();
   const [entries, setEntries] = useState<GuestbookViewEntry[]>([]);
   const [loading, setLoading] = useState(true);
   const [page, setPage] = useState(1);
@@ -29,21 +38,17 @@ export function GuestbookClient({
   const [website, setWebsite] = useState(initialUser?.website ?? "");
   const [message, setMessage] = useState("");
   const [submitting, setSubmitting] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [success, setSuccess] = useState<string | null>(null);
   const [cooldown, setCooldown] = useState(0);
+  const [pendingEdit, setPendingEdit] = useState<PendingEditDraft | null>(null);
   const [deletingTarget, setDeletingTarget] =
     useState<GuestbookViewEntry | null>(null);
-  const [deletingBusy, setDeletingBusy] = useState(false);
+  const [signOutConfirmOpen, setSignOutConfirmOpen] = useState(false);
+  const [dialogBusy, setDialogBusy] = useState(false);
 
   const loadEntries = useCallback(async () => {
     setLoading(true);
     try {
-      const res = await fetch(PUBLIC_API_ROUTES.guestbook, {
-        cache: "no-store",
-      });
-      const json = (await res.json()) as { data?: GuestbookViewEntry[] };
-      setEntries(Array.isArray(json.data) ? json.data : []);
+      setEntries(await fetchGuestbookEntries());
     } catch {
       setEntries([]);
     } finally {
@@ -66,8 +71,6 @@ export function GuestbookClient({
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
     if (!initialUser || cooldown > 0 || submitting) return;
-    setError(null);
-    setSuccess(null);
 
     const parsed = GuestbookSubmissionSchema.safeParse({
       name: initialUser.name,
@@ -76,31 +79,23 @@ export function GuestbookClient({
       message,
     });
     if (!parsed.success) {
-      setError(parsed.error.issues[0]?.message || "Please check your note.");
+      pushToast(
+        "error",
+        parsed.error.issues[0]?.message || "Please check your note."
+      );
       return;
     }
 
     setSubmitting(true);
     try {
-      const res = await fetch(PUBLIC_API_ROUTES.guestbook, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(parsed.data),
-      });
-      const json = (await res.json()) as {
-        data?: GuestbookViewEntry;
-        message?: string;
-        error?: string;
-        retryAfterSeconds?: number;
-      };
-      if (!res.ok) {
-        if (res.status === 429 && json.retryAfterSeconds) {
+      const { ok, status, json } = await postGuestbookNote(parsed.data);
+      if (!ok) {
+        if (status === 429 && json.retryAfterSeconds) {
           setCooldown(json.retryAfterSeconds);
         }
-        setError(json.error || "Could not post your note. Please try again.");
+        pushToast("error", json.error || "Could not post your note.");
         return;
       }
-
       if (json.data) {
         setEntries((prev) => [json.data!, ...prev]);
         setPage(1);
@@ -108,89 +103,93 @@ export function GuestbookClient({
         await loadEntries();
       }
       setMessage("");
-      setSuccess(json.message || "Your note has been added to the guestbook!");
+      pushToast("success", json.message || "Added to the guestbook!");
     } catch {
-      setError("Network error while posting your note. Please try again.");
+      pushToast("error", "Network error while posting your note.");
     } finally {
       setSubmitting(false);
     }
   }
 
-  async function handleSaveEdit(
-    id: string,
-    payload: { name: string; handle: string; website: string; message: string }
-  ): Promise<boolean> {
-    setError(null);
-    setSuccess(null);
+  function handleRequestEdit(draft: PendingEditDraft) {
+    const parsed = GuestbookSubmissionSchema.safeParse({
+      name: draft.name,
+      handle: draft.handle,
+      website: draft.website,
+      message: draft.message,
+    });
+    if (!parsed.success) {
+      pushToast(
+        "error",
+        parsed.error.issues[0]?.message || "Please check your edited note."
+      );
+      return;
+    }
+    setPendingEdit(draft);
+  }
+
+  async function confirmSaveEdit() {
+    if (!pendingEdit) return;
+    setDialogBusy(true);
     try {
-      const res = await fetch(PUBLIC_API_ROUTES.guestbookItem(id), {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
+      const { ok, json } = await putGuestbookNote(pendingEdit.id, {
+        name: pendingEdit.name,
+        handle: pendingEdit.handle,
+        website: pendingEdit.website,
+        message: pendingEdit.message,
       });
-      const json = (await res.json()) as {
-        data?: GuestbookViewEntry;
-        message?: string;
-        error?: string;
-      };
-      if (!res.ok || !json.data) {
-        setError(json.error || "Could not update your note.");
-        return false;
+      if (!ok || !json.data) {
+        pushToast("error", json.error || "Could not update your note.");
+        return;
       }
       setEntries((prev) =>
-        prev.map((item) => (item.id === id ? json.data! : item))
+        prev.map((item) => (item.id === pendingEdit.id ? json.data! : item))
       );
-      setSuccess(json.message || "Your note has been updated.");
-      return true;
+      pendingEdit.onSuccess();
+      setPendingEdit(null);
+      pushToast("success", json.message || "Your note has been updated.");
     } catch {
-      setError("Network error while updating your note.");
-      return false;
+      pushToast("error", "Network error while updating your note.");
+    } finally {
+      setDialogBusy(false);
     }
   }
 
   async function confirmDelete() {
     if (!deletingTarget) return;
-    setDeletingBusy(true);
-    setError(null);
-    setSuccess(null);
+    setDialogBusy(true);
     try {
-      const res = await fetch(
-        PUBLIC_API_ROUTES.guestbookItem(deletingTarget.id),
-        { method: "DELETE" }
-      );
-      const json = (await res.json()) as { message?: string; error?: string };
-      if (!res.ok) {
-        setError(json.error || "Could not delete your note.");
+      const { ok, json } = await deleteGuestbookNote(deletingTarget.id);
+      if (!ok) {
+        pushToast("error", json.error || "Could not delete your note.");
         return;
       }
       setEntries((prev) =>
         prev.filter((item) => item.id !== deletingTarget.id)
       );
-      setSuccess(json.message || "Your note has been deleted.");
       setDeletingTarget(null);
+      pushToast("success", json.message || "Your note has been deleted.");
     } catch {
-      setError("Network error while deleting your note.");
+      pushToast("error", "Network error while deleting your note.");
     } finally {
-      setDeletingBusy(false);
+      setDialogBusy(false);
     }
+  }
+
+  async function confirmSignOut() {
+    setDialogBusy(true);
+    await signOut({ callbackUrl: "/guestbook" });
   }
 
   async function handleToggleReaction(id: string) {
     if (!initialUser) {
-      setError("Sign in with Google or GitHub above to react to notes.");
+      pushToast("info", "Sign in with Google or GitHub to react to notes.");
       return;
     }
-    setError(null);
     try {
-      const res = await fetch(PUBLIC_API_ROUTES.guestbookReact(id), {
-        method: "POST",
-      });
-      const json = (await res.json()) as {
-        data?: { id: string; hasReacted: boolean; reactionCount: number };
-        error?: string;
-      };
-      if (!res.ok || !json.data) {
-        setError(json.error || "Could not update reaction.");
+      const { ok, json } = await reactGuestbookNote(id);
+      if (!ok || !json.data) {
+        pushToast("error", json.error || "Could not update reaction.");
         return;
       }
       setEntries((prev) =>
@@ -205,16 +204,20 @@ export function GuestbookClient({
         )
       );
     } catch {
-      setError("Network error while updating reaction.");
+      pushToast("error", "Network error while updating reaction.");
     }
   }
 
   return (
     <div className="relative z-[2] space-y-8">
-      <GuestbookAuthBanner user={initialUser} githubEnabled={githubEnabled} />
-
-      {initialUser ? (
+      <div className="grid grid-cols-1 items-stretch gap-5 min-[861px]:grid-cols-[310px_minmax(0,1fr)]">
+        <GuestbookAuthBanner
+          user={initialUser}
+          githubEnabled={githubEnabled}
+          onRequestSignOut={() => setSignOutConfirmOpen(true)}
+        />
         <GuestbookFormCard
+          signedIn={Boolean(initialUser)}
           entryCount={entries.length}
           handle={handle}
           website={website}
@@ -226,29 +229,7 @@ export function GuestbookClient({
           onMessageChange={setMessage}
           onSubmit={(e) => void handleSubmit(e)}
         />
-      ) : null}
-
-      {error ? (
-        <div
-          role="alert"
-          className="flex items-center gap-2 rounded-[2px] border border-maroon bg-maroon/10 px-3.5 py-2.5 font-mono text-[0.76rem] text-maroon"
-        >
-          {cooldown > 0 ? <Clock className="h-3.5 w-3.5 shrink-0" /> : null}
-          <span>
-            {error}
-            {cooldown > 0 ? ` (${cooldown}s)` : ""}
-          </span>
-        </div>
-      ) : null}
-
-      {success ? (
-        <div
-          role="status"
-          className="rounded-[2px] border border-forest bg-forest/10 px-3.5 py-2.5 font-mono text-[0.76rem] text-forest"
-        >
-          {success}
-        </div>
-      ) : null}
+      </div>
 
       <GuestbookFeed
         entries={entries}
@@ -257,9 +238,19 @@ export function GuestbookClient({
         page={page}
         pageSize={NOTES_PER_PAGE}
         onPageChange={setPage}
-        onSaveEdit={handleSaveEdit}
+        onRequestSaveEdit={handleRequestEdit}
         onRequestDelete={setDeletingTarget}
         onToggleReaction={handleToggleReaction}
+      />
+
+      <ConfirmDialog
+        open={Boolean(pendingEdit)}
+        title="Save changes to your note?"
+        description="Your updated guestbook note will be visible immediately on the community wall."
+        confirmLabel="Yes, save changes"
+        busy={dialogBusy}
+        onConfirm={() => void confirmSaveEdit()}
+        onCancel={() => setPendingEdit(null)}
       />
 
       <ConfirmDialog
@@ -268,9 +259,20 @@ export function GuestbookClient({
         description="This permanently removes your note from the guestbook wall."
         confirmLabel="Yes, delete note"
         destructive
-        busy={deletingBusy}
+        busy={dialogBusy}
         onConfirm={() => void confirmDelete()}
         onCancel={() => setDeletingTarget(null)}
+      />
+
+      <ConfirmDialog
+        open={signOutConfirmOpen}
+        title="Sign out of Guestbook?"
+        description="You will need to sign in again with Google or GitHub to post, edit, delete, or react to notes."
+        confirmLabel="Yes, sign out"
+        cancelLabel="Stay signed in"
+        busy={dialogBusy}
+        onConfirm={() => void confirmSignOut()}
+        onCancel={() => setSignOutConfirmOpen(false)}
       />
     </div>
   );

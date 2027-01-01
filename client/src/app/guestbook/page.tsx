@@ -14,6 +14,7 @@ import {
   PottedBotanical,
 } from "@/UI/Decorations/BotanicalPlants";
 import { ContentCurves } from "@/UI/Decorations/Orbits";
+import { ToastProvider } from "@/UI/Common/ToastProvider";
 import { GuestbookClient } from "@/UI/Sections/GuestbookClient";
 
 const GUESTBOOK_DESCRIPTION =
@@ -63,7 +64,7 @@ export default async function GuestbookPage() {
       <CornerSprig />
       <PottedBotanical className="opacity-[0.12]" />
 
-      <div className="relative z-[2] mx-auto max-w-[900px]">
+      <div className="relative z-[2] mx-auto max-w-[1040px]">
         <div className="mt-[30px] mb-8 flex flex-col gap-2.5 min-[861px]:mt-[50px]">
           <span className="font-mono text-[0.7rem] uppercase tracking-[0.08em] text-ink-muted">
             09 / GUESTBOOK
@@ -77,7 +78,9 @@ export default async function GuestbookPage() {
           </p>
         </div>
 
-        <GuestbookClient initialUser={user} githubEnabled={githubEnabled} />
+        <ToastProvider>
+          <GuestbookClient initialUser={user} githubEnabled={githubEnabled} />
+        </ToastProvider>
       </div>
     </div>
   );

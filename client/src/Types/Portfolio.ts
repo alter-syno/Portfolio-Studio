@@ -124,6 +124,7 @@ export interface GuestbookEntry {
   website?: string | null;
   message: string;
   reactions: string[];
+  pinned?: boolean;
   approved: boolean;
   createdAt: string;
   updatedAt?: string | null;

@@ -36,7 +36,7 @@ impl PortfolioRepository {
             doc! {}
         };
         let opts = FindOptions::builder()
-            .sort(doc! { "createdAt": -1 })
+            .sort(doc! { "pinned": -1, "createdAt": -1 })
             .limit(limit.clamp(1, 200))
             .build();
         let cursor = self

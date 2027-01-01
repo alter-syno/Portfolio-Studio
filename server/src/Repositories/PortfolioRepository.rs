@@ -139,7 +139,7 @@ impl PortfolioRepository {
             Self::create_unique_index(self.services(), doc! { "id": 1 }, "idx_services_id"),
             Self::create_sort_index(self.services(), doc! { "profileId": 1, "active": 1, "sortOrder": 1 }, "idx_services_active_sort"),
             Self::create_unique_index(self.guestbook_entries(), doc! { "id": 1 }, "idx_guestbook_id"),
-            Self::create_sort_index(self.guestbook_entries(), doc! { "approved": 1, "createdAt": -1 }, "idx_guestbook_approved_created"),
+            Self::create_sort_index(self.guestbook_entries(), doc! { "approved": 1, "pinned": -1, "createdAt": -1 }, "idx_guestbook_approved_pinned_created"),
         )?;
 
         Ok(())

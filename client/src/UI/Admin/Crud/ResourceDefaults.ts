@@ -127,6 +127,7 @@ export const DEFAULT_TEMPLATES: Record<PortfolioResourceKey, FormRecord> = {
     handle: "",
     website: "",
     message: "Great portfolio!",
+    pinned: false,
     approved: true,
   },
 };

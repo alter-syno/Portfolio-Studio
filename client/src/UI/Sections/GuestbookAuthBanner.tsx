@@ -1,35 +1,41 @@
 "use client";
 
-import { signIn, signOut } from "next-auth/react";
-import { LogOut } from "lucide-react";
+import { signIn } from "next-auth/react";
+import { LogOut, ShieldCheck } from "lucide-react";
 import type { GuestbookSessionUser } from "@/Auth/NextAuthConfig";
 import { SocialIcon } from "@/UI/Decorations/Icons";
 
 export function GuestbookAuthBanner({
   user,
   githubEnabled,
+  onRequestSignOut,
 }: {
   user: GuestbookSessionUser | null;
   githubEnabled: boolean;
+  onRequestSignOut: () => void;
 }) {
   if (!user) {
     return (
-      <div className="rounded-[2px] border border-ink bg-paper-card p-6 shadow-[6px_8px_0_var(--ink)]">
+      <div className="flex h-full flex-col justify-between rounded-[2px] border border-ink bg-paper-card p-5 shadow-[6px_8px_0_var(--ink)] min-[768px]:p-6">
         <div className="space-y-2">
+          <div className="flex items-center gap-1.5 font-mono text-[0.66rem] uppercase tracking-[0.09em] text-ink-muted">
+            <ShieldCheck className="h-3.5 w-3.5 text-accent" />
+            <span>VISITOR ACCESS</span>
+          </div>
           <h2 className="m-0 font-serif text-[1.3rem] font-normal text-ink">
-            Sign in to leave a note
+            Sign in to join
           </h2>
-          <p className="m-0 font-mono text-[0.78rem] leading-relaxed text-ink-soft">
-            Sign in with your account so you can post, edit, or delete your own
-            notes and react to others—zero spam, no passwords to remember.
+          <p className="m-0 font-mono text-[0.76rem] leading-relaxed text-ink-soft">
+            Sign in with Google or GitHub to post, edit, or delete your own
+            notes and react to others—zero spam, no passwords.
           </p>
         </div>
 
-        <div className="mt-5 flex flex-wrap items-center gap-3">
+        <div className="mt-5 flex flex-col gap-2.5">
           <button
             type="button"
             onClick={() => void signIn("google", { callbackUrl: "/guestbook" })}
-            className="inline-flex cursor-pointer items-center gap-2.5 rounded-[2px] border border-ink bg-ink px-4 py-2.5 font-mono text-[0.8rem] text-paper transition-opacity hover:opacity-90"
+            className="flex w-full cursor-pointer items-center justify-center gap-2.5 rounded-[2px] border border-ink bg-ink px-4 py-2.5 font-mono text-[0.78rem] text-paper transition-opacity hover:opacity-90"
           >
             <svg
               viewBox="0 0 24 24"
@@ -62,7 +68,7 @@ export function GuestbookAuthBanner({
               onClick={() =>
                 void signIn("github", { callbackUrl: "/guestbook" })
               }
-              className="inline-flex cursor-pointer items-center gap-2.5 rounded-[2px] border border-ink bg-paper px-4 py-2.5 font-mono text-[0.8rem] text-ink transition-colors hover:bg-paper-deep"
+              className="flex w-full cursor-pointer items-center justify-center gap-2.5 rounded-[2px] border border-ink bg-paper px-4 py-2.5 font-mono text-[0.78rem] text-ink transition-colors hover:bg-paper-deep"
             >
               <span className="inline-flex h-4 w-4 items-center justify-center [&>svg]:h-4 [&>svg]:w-4">
                 <SocialIcon name="github" />
@@ -76,35 +82,53 @@ export function GuestbookAuthBanner({
   }
 
   return (
-    <div className="flex flex-wrap items-center justify-between gap-3 rounded-[2px] border border-rule bg-paper-deep/70 px-4 py-2.5">
-      <div className="flex min-w-0 items-center gap-2.5">
-        {user.image ? (
-          <img
-            src={user.image}
-            alt={user.name}
-            referrerPolicy="no-referrer"
-            className="h-7 w-7 shrink-0 rounded-full border border-rule object-cover"
-          />
-        ) : (
-          <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full border border-ink bg-ink font-mono text-[0.7rem] text-paper">
-            {user.name.slice(0, 1).toUpperCase()}
+    <div className="flex h-full flex-col justify-between gap-4 rounded-[2px] border border-ink bg-paper-card p-5 shadow-[6px_8px_0_var(--ink)] min-[768px]:p-6">
+      <div className="space-y-3">
+        <div className="flex items-center justify-between gap-2 border-b border-rule pb-2.5">
+          <span className="font-mono text-[0.66rem] uppercase tracking-[0.09em] text-ink-muted">
+            SIGNED IN
           </span>
-        )}
-        <div className="min-w-0 font-mono text-[0.74rem]">
-          <span className="text-ink-muted">Signed in as </span>
-          <strong className="text-ink">{user.name}</strong>
-          <span className="ml-1.5 rounded-[2px] border border-rule bg-paper px-1.5 py-0.5 text-[0.62rem] uppercase text-ink-muted">
+          <span className="rounded-[2px] border border-rule bg-paper px-1.5 py-0.5 font-mono text-[0.62rem] uppercase text-ink-muted">
             {user.provider}
           </span>
         </div>
+
+        <div className="flex items-center gap-3">
+          {user.image ? (
+            <img
+              src={user.image}
+              alt={user.name}
+              referrerPolicy="no-referrer"
+              className="h-10 w-10 shrink-0 rounded-full border border-rule object-cover"
+            />
+          ) : (
+            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full border border-ink bg-ink font-mono text-[0.85rem] text-paper">
+              {user.name.slice(0, 1).toUpperCase()}
+            </span>
+          )}
+          <div className="min-w-0">
+            <div className="truncate font-serif text-[1.08rem] text-ink">
+              {user.name}
+            </div>
+            {user.email ? (
+              <div className="truncate font-mono text-[0.7rem] text-ink-muted">
+                {user.email}
+              </div>
+            ) : null}
+          </div>
+        </div>
+
+        <p className="m-0 font-mono text-[0.72rem] leading-relaxed text-ink-soft">
+          Your notes are linked to this account—edit, delete, or react anytime.
+        </p>
       </div>
 
       <button
         type="button"
-        onClick={() => void signOut({ callbackUrl: "/guestbook" })}
-        className="inline-flex cursor-pointer items-center gap-1.5 rounded-[2px] border border-rule bg-paper px-2.5 py-1 font-mono text-[0.72rem] text-ink-soft transition-colors hover:border-ink hover:text-ink"
+        onClick={onRequestSignOut}
+        className="inline-flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-[2px] border border-rule bg-paper px-3 py-2 font-mono text-[0.74rem] text-ink-soft transition-colors hover:border-ink hover:text-ink"
       >
-        <LogOut className="h-3 w-3" />
+        <LogOut className="h-3.5 w-3.5" />
         <span>Sign out</span>
       </button>
     </div>

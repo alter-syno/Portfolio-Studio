@@ -62,6 +62,7 @@ export const GuestbookSubmissionSchema = z.object({
 
 export const GuestbookAdminSchema = GuestbookSubmissionSchema.extend({
   id: z.string().optional(),
+  pinned: z.boolean().default(false),
   approved: z.boolean().default(true),
   createdAt: z.string().optional(),
 });

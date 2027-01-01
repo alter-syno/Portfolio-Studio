@@ -163,14 +163,26 @@ export function GuestbookForm({ value, onChange }: FormProps) {
           className={INPUT_CLASS}
         />
       </div>
-      <label className="inline-flex cursor-pointer items-center gap-2 font-mono text-[0.8rem] text-ink">
-        <input
-          type="checkbox"
-          checked={value.approved === undefined ? true : toBool(value.approved)}
-          onChange={(e) => set("approved", e.target.checked)}
-        />
-        Approved (visible on public /guestbook wall)
-      </label>
+      <div className="flex flex-wrap gap-5 min-[768px]:col-span-2">
+        <label className="inline-flex cursor-pointer items-center gap-2 font-mono text-[0.8rem] text-ink">
+          <input
+            type="checkbox"
+            checked={
+              value.approved === undefined ? true : toBool(value.approved)
+            }
+            onChange={(e) => set("approved", e.target.checked)}
+          />
+          Approved (visible on public /guestbook wall)
+        </label>
+        <label className="inline-flex cursor-pointer items-center gap-2 font-mono text-[0.8rem] text-ink">
+          <input
+            type="checkbox"
+            checked={toBool(value.pinned)}
+            onChange={(e) => set("pinned", e.target.checked)}
+          />
+          Pinned to top of guestbook
+        </label>
+      </div>
     </div>
   );
 }

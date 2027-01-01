@@ -131,6 +131,8 @@ pub struct GuestbookEntryDoc {
     pub message: String,
     #[serde(default)]
     pub reactions: Vec<String>,
+    #[serde(default)]
+    pub pinned: bool,
     #[serde(default = "default_true")]
     pub approved: bool,
     #[serde(default = "Utc::now")]

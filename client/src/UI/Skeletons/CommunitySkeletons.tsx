@@ -99,8 +99,11 @@ export function GuestbookPageSkeleton() {
         <div className="h-4 w-full max-w-xl animate-pulse rounded-[2px] bg-ink/10" />
       </div>
 
-      <div className="relative z-[2] space-y-8">
-        <div className="h-64 w-full animate-pulse rounded-[2px] border border-rule bg-paper-card" />
+      <div className="relative z-[2] mx-auto max-w-[1040px] space-y-8">
+        <div className="grid grid-cols-1 gap-5 min-[861px]:grid-cols-[310px_minmax(0,1fr)]">
+          <div className="h-60 w-full animate-pulse rounded-[2px] border border-rule bg-paper-card" />
+          <div className="h-60 w-full animate-pulse rounded-[2px] border border-rule bg-paper-card" />
+        </div>
         <GuestbookFeedSkeleton />
       </div>
     </div>

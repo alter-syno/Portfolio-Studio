@@ -83,6 +83,7 @@ impl PortfolioService {
             .map(|w| w.trim().to_string())
             .filter(|w| !w.is_empty());
         entry.reactions = Vec::new();
+        entry.pinned = false;
         entry.approved = true;
         entry.created_at = Utc::now();
         entry.updated_at = None;
@@ -131,6 +132,7 @@ impl PortfolioService {
         entry.updated_at = Some(Utc::now());
         if !is_admin {
             entry.approved = existing.approved;
+            entry.pinned = existing.pinned;
         }
 
         self.repo.upsert_guestbook_entry(&entry).await?;
