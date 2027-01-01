@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type TouchEvent } from "react";
+import { createPortal } from "react-dom";
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
 
 export function ImageLightboxModal({
@@ -14,9 +15,14 @@ export function ImageLightboxModal({
   open: boolean;
   onClose: () => void;
 }) {
+  const [mounted, setMounted] = useState(false);
   const [index, setIndex] = useState(initialIndex);
   const startXRef = useRef<number | null>(null);
   const deltaXRef = useRef(0);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   useEffect(() => {
     if (open) setIndex(initialIndex);
@@ -34,7 +40,7 @@ export function ImageLightboxModal({
     return () => window.removeEventListener("keydown", onKey);
   }, [open, images.length, onClose]);
 
-  if (!open || images.length === 0) return null;
+  if (!mounted || !open || images.length === 0) return null;
 
   const total = images.length;
   const safeIndex = Math.min(index, total - 1);
@@ -62,13 +68,13 @@ export function ImageLightboxModal({
     deltaXRef.current = 0;
   }
 
-  return (
+  return createPortal(
     <div
       role="dialog"
       aria-modal="true"
       aria-label="Full-screen photo viewer"
       onClick={onClose}
-      className="fixed inset-0 z-[70] flex flex-col items-center justify-center bg-ink/92 p-4 backdrop-blur-sm"
+      className="fixed inset-0 z-[90] flex flex-col items-center justify-center bg-ink/92 p-4 backdrop-blur-sm"
     >
       <div
         className="mb-3 flex w-full max-w-4xl items-center justify-between font-mono text-[0.76rem] text-paper"
@@ -142,6 +148,7 @@ export function ImageLightboxModal({
           ))}
         </div>
       ) : null}
-    </div>
+    </div>,
+    document.body
   );
 }

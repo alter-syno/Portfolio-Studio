@@ -1,9 +1,20 @@
 import { PUBLIC_API_ROUTES } from "@/Infrastructure/Routes/RouteRegistry";
+import { compressImageForUpload } from "@/Infrastructure/Media/ImageCompressor";
 import {
   GuestbookProfileSettingsSchema,
   GuestbookSubmissionSchema,
 } from "@/Validators/CommunityValidator";
 import type { GuestbookViewEntry } from "@/UI/Sections/GuestbookFeed";
+
+async function safeParseJson<T>(res: Response): Promise<T | null> {
+  const text = await res.text();
+  if (!text) return null;
+  try {
+    return JSON.parse(text) as T;
+  } catch {
+    return null;
+  }
+}
 
 export interface GuestbookProfileData {
   username: string;
@@ -35,11 +46,12 @@ export async function saveGuestbookProfile(payload: GuestbookProfileData) {
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(payload),
   });
-  const json = (await res.json()) as {
-    data?: GuestbookProfileData;
-    message?: string;
-    error?: string;
-  };
+  const json =
+    (await safeParseJson<{
+      data?: GuestbookProfileData;
+      message?: string;
+      error?: string;
+    }>(res)) ?? {};
   return { ok: res.ok, json };
 }
 
@@ -68,19 +80,28 @@ export async function fetchGuestbookEntries(): Promise<GuestbookViewEntry[]> {
 
 export async function uploadGuestbookImages(files: File[]): Promise<string[]> {
   const urls: string[] = [];
-  for (const file of files) {
+  for (const originalFile of files) {
+    const file = await compressImageForUpload(originalFile);
     const formData = new FormData();
     formData.append("file", file);
     const res = await fetch(PUBLIC_API_ROUTES.guestbookUpload, {
       method: "POST",
       body: formData,
     });
-    const json = (await res.json()) as {
+    const json = await safeParseJson<{
       data?: { url: string };
       error?: string;
-    };
-    if (!res.ok || !json.data?.url) {
-      throw new Error(json.error || `Failed to upload ${file.name}`);
+    }>(res);
+    if (!res.ok || !json?.data?.url) {
+      if (res.status === 413) {
+        throw new Error(
+          `"${originalFile.name}" is too large. Please pick a smaller image.`
+        );
+      }
+      throw new Error(
+        json?.error ||
+          `Could not upload "${originalFile.name}" (${res.status}).`
+      );
     }
     urls.push(json.data.url);
   }
@@ -99,12 +120,13 @@ export async function postGuestbookNote(payload: {
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(payload),
   });
-  const json = (await res.json()) as {
-    data?: GuestbookViewEntry;
-    message?: string;
-    error?: string;
-    retryAfterSeconds?: number;
-  };
+  const json =
+    (await safeParseJson<{
+      data?: GuestbookViewEntry;
+      message?: string;
+      error?: string;
+      retryAfterSeconds?: number;
+    }>(res)) ?? {};
   return { ok: res.ok, status: res.status, json };
 }
 
@@ -123,11 +145,12 @@ export async function putGuestbookNote(
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(payload),
   });
-  const json = (await res.json()) as {
-    data?: GuestbookViewEntry;
-    message?: string;
-    error?: string;
-  };
+  const json =
+    (await safeParseJson<{
+      data?: GuestbookViewEntry;
+      message?: string;
+      error?: string;
+    }>(res)) ?? {};
   return { ok: res.ok, json };
 }
 

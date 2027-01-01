@@ -2,6 +2,8 @@ import { NextResponse } from "next/server";
 import { getGuestbookSession } from "@/Auth/NextAuthConfig";
 import { CloudinaryUploadService } from "@/Infrastructure/Media/CloudinaryUploadService";
 
+export const runtime = "nodejs";
+
 const ALLOWED_TYPES = new Set([
   "image/jpeg",
   "image/png",

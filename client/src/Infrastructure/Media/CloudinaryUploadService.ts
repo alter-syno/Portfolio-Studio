@@ -44,16 +44,13 @@ export class CloudinaryUploadService {
       public_id: params.publicId,
       overwrite: true,
       resource_type: "image",
-      quality: isCompact ? "auto:eco" : "auto:good",
-      fetch_format: "auto",
       ...(isCompact
         ? {
             transformation: [
-              { width: 960, height: 960, crop: "limit" },
-              { quality: "auto:eco", fetch_format: "auto" },
+              { width: 960, height: 960, crop: "limit", quality: "auto:eco" },
             ],
           }
-        : {}),
+        : { quality: "auto:good" }),
     });
 
     const url = isCompact
