@@ -184,7 +184,7 @@ class GitHubStatsService {
             b.stargazers_count - a.stargazers_count ||
             b.updated_at.localeCompare(a.updated_at)
         )
-        .slice(0, 6)
+        .slice(0, 10)
         .map((r) => ({
           name: r.name,
           description: r.description || "Open-source repository",

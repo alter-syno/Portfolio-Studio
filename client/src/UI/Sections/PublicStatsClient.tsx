@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { RefreshCw } from "lucide-react";
 import { PUBLIC_API_ROUTES } from "@/Infrastructure/Routes/RouteRegistry";
+import { formatCountryName } from "@/Infrastructure/Analytics/CountryFormatter";
 import type { GitHubStatsSummary } from "@/Infrastructure/Analytics/GitHubStatsService";
 import {
   RankedMetricCard,
@@ -155,7 +156,10 @@ export function PublicStatsClient() {
             />
             <RankedMetricCard
               title="Visitor Countries"
-              items={data.countries}
+              items={data.countries.map((item) => ({
+                ...item,
+                label: formatCountryName(item.label),
+              }))}
             />
           </div>
 

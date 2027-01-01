@@ -1,11 +1,52 @@
 "use client";
 
-import { GitFork, Star } from "lucide-react";
-import type { GitHubStatsSummary } from "@/Infrastructure/Analytics/GitHubStatsService";
+import { useState } from "react";
+import { ChevronLeft, ChevronRight, GitFork, Star } from "lucide-react";
+import type {
+  GitHubRepoSummary,
+  GitHubStatsSummary,
+} from "@/Infrastructure/Analytics/GitHubStatsService";
 import { RankedMetricCard } from "@/UI/Admin/Analytics/AnalyticsCharts";
 import { GitHubContributionGrid } from "@/UI/Sections/GitHubContributionGrid";
 
+const MOBILE_REPOS_PER_PAGE = 5;
+
+function RepoCard({ repo }: { repo: GitHubRepoSummary }) {
+  return (
+    <a
+      href={repo.url}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="flex flex-col justify-between rounded-[2px] border border-rule bg-paper p-3.5 transition-all duration-200 hover:-translate-y-0.5 hover:border-ink"
+    >
+      <div>
+        <div className="truncate font-serif text-[0.98rem] text-ink">
+          {repo.name}
+        </div>
+        <p className="mt-1 mb-0 line-clamp-2 font-mono text-[0.7rem] leading-relaxed text-ink-soft">
+          {repo.description}
+        </p>
+      </div>
+      <div className="mt-3 flex items-center justify-between font-mono text-[0.68rem] text-ink-muted">
+        <span>{repo.language}</span>
+        <span className="inline-flex items-center gap-2.5">
+          <span className="inline-flex items-center gap-1">
+            <Star className="h-3 w-3 text-accent" />
+            {repo.stars}
+          </span>
+          <span className="inline-flex items-center gap-1">
+            <GitFork className="h-3 w-3" />
+            {repo.forks}
+          </span>
+        </span>
+      </div>
+    </a>
+  );
+}
+
 export function GitHubStatsSection({ github }: { github: GitHubStatsSummary }) {
+  const [mobilePage, setMobilePage] = useState(1);
+
   const kpis = [
     {
       label: "Public Repos",
@@ -37,6 +78,16 @@ export function GitHubStatsSection({ github }: { github: GitHubStatsSummary }) {
         ]
       : []),
   ];
+
+  const totalMobilePages = Math.max(
+    1,
+    Math.ceil(github.topRepos.length / MOBILE_REPOS_PER_PAGE)
+  );
+  const safeMobilePage = Math.min(mobilePage, totalMobilePages);
+  const mobileRepos = github.topRepos.slice(
+    (safeMobilePage - 1) * MOBILE_REPOS_PER_PAGE,
+    safeMobilePage * MOBILE_REPOS_PER_PAGE
+  );
 
   return (
     <section className="space-y-5 border-t border-rule pt-8">
@@ -106,38 +157,46 @@ export function GitHubStatsSection({ github }: { github: GitHubStatsSummary }) {
             </span>
           </div>
 
-          <div className="grid grid-cols-1 gap-3 min-[640px]:grid-cols-2">
+          <div className="hidden grid-cols-2 gap-3 min-[640px]:grid">
             {github.topRepos.map((repo) => (
-              <a
-                key={repo.name}
-                href={repo.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex flex-col justify-between rounded-[2px] border border-rule bg-paper p-3.5 transition-all duration-200 hover:-translate-y-0.5 hover:border-ink"
-              >
-                <div>
-                  <div className="truncate font-serif text-[0.98rem] text-ink">
-                    {repo.name}
-                  </div>
-                  <p className="mt-1 mb-0 line-clamp-2 font-mono text-[0.7rem] leading-relaxed text-ink-soft">
-                    {repo.description}
-                  </p>
-                </div>
-                <div className="mt-3 flex items-center justify-between font-mono text-[0.68rem] text-ink-muted">
-                  <span>{repo.language}</span>
-                  <span className="inline-flex items-center gap-2.5">
-                    <span className="inline-flex items-center gap-1">
-                      <Star className="h-3 w-3 text-accent" />
-                      {repo.stars}
-                    </span>
-                    <span className="inline-flex items-center gap-1">
-                      <GitFork className="h-3 w-3" />
-                      {repo.forks}
-                    </span>
-                  </span>
-                </div>
-              </a>
+              <RepoCard key={repo.name} repo={repo} />
             ))}
+          </div>
+
+          <div className="space-y-3 min-[640px]:hidden">
+            <div className="grid grid-cols-1 gap-3">
+              {mobileRepos.map((repo) => (
+                <RepoCard key={repo.name} repo={repo} />
+              ))}
+            </div>
+
+            {totalMobilePages > 1 ? (
+              <div className="flex items-center justify-between border-t border-rule pt-3 font-mono text-[0.72rem] text-ink-muted">
+                <button
+                  type="button"
+                  onClick={() => setMobilePage((p) => Math.max(1, p - 1))}
+                  disabled={safeMobilePage <= 1}
+                  className="inline-flex cursor-pointer items-center gap-1 rounded-[2px] border border-rule bg-paper px-2.5 py-1 text-ink transition-colors hover:border-ink disabled:cursor-not-allowed disabled:opacity-40"
+                >
+                  <ChevronLeft className="h-3.5 w-3.5" />
+                  <span>Prev</span>
+                </button>
+                <span>
+                  Page {safeMobilePage} of {totalMobilePages}
+                </span>
+                <button
+                  type="button"
+                  onClick={() =>
+                    setMobilePage((p) => Math.min(totalMobilePages, p + 1))
+                  }
+                  disabled={safeMobilePage >= totalMobilePages}
+                  className="inline-flex cursor-pointer items-center gap-1 rounded-[2px] border border-rule bg-paper px-2.5 py-1 text-ink transition-colors hover:border-ink disabled:cursor-not-allowed disabled:opacity-40"
+                >
+                  <span>Next</span>
+                  <ChevronRight className="h-3.5 w-3.5" />
+                </button>
+              </div>
+            ) : null}
           </div>
         </div>
       </div>

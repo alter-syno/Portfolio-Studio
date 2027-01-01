@@ -105,7 +105,7 @@ export function StatsContentSkeleton() {
           ))}
         </div>
 
-        <div className="rounded-[2px] border border-rule bg-paper-card p-5">
+        <div className="rounded-[2px] border border-rule bg-paper-card p-4 min-[640px]:p-5">
           <div className="mb-4 flex items-center justify-between">
             <div className="space-y-2">
               <div className="h-4 w-40 animate-pulse rounded-[2px] bg-ink/15" />
@@ -113,15 +113,27 @@ export function StatsContentSkeleton() {
             </div>
             <div className="h-3 w-28 animate-pulse rounded-[2px] bg-ink/10" />
           </div>
-          <div className="overflow-hidden">
-            <div className="grid grid-cols-14 gap-1 min-[640px]:grid-cols-26 min-[1024px]:grid-cols-40">
-              {Array.from({ length: 140 }).map((_, idx) => (
-                <div
-                  key={idx}
-                  className="aspect-square animate-pulse rounded-[2px] bg-paper-deep"
-                />
-              ))}
-            </div>
+          <div
+            className="grid gap-[3px] min-[768px]:hidden"
+            style={{ gridTemplateColumns: "repeat(20, minmax(0, 1fr))" }}
+          >
+            {Array.from({ length: 140 }).map((_, idx) => (
+              <div
+                key={idx}
+                className="aspect-square w-full animate-pulse rounded-[2px] bg-paper-deep"
+              />
+            ))}
+          </div>
+          <div
+            className="hidden gap-[3px] min-[768px]:grid"
+            style={{ gridTemplateColumns: "repeat(53, minmax(0, 1fr))" }}
+          >
+            {Array.from({ length: 371 }).map((_, idx) => (
+              <div
+                key={idx}
+                className="aspect-square w-full animate-pulse rounded-[2px] bg-paper-deep"
+              />
+            ))}
           </div>
         </div>
       </div>

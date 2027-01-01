@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { RefreshCw } from "lucide-react";
 import { ADMIN_CLIENT_ROUTES } from "@/Infrastructure/Routes/RouteRegistry";
+import { formatCountryName } from "@/Infrastructure/Analytics/CountryFormatter";
 import {
   RankedMetricCard,
   TrafficSeriesChart,
@@ -196,7 +197,13 @@ export function AnalyticsPanel() {
               title="Operating Systems"
               items={data.operatingSystems}
             />
-            <RankedMetricCard title="Locations" items={data.countries} />
+            <RankedMetricCard
+              title="Locations"
+              items={data.countries.map((item) => ({
+                ...item,
+                label: formatCountryName(item.label),
+              }))}
+            />
           </div>
 
           <RecentVisitsTable
