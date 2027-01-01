@@ -2,6 +2,26 @@
 
 All notable changes to **Portfolio-Studio** (`https://www.jhonladines.top`) are documented in this file.
 
+## [1.2.0] — 2027-01-01
+
+### Upgraded
+- **Next.js 16.5.3 Upgrade:** Upgraded `client` from Next.js `15.5.31` to latest **Next.js `16.5.3`**, verified with `tsc --noEmit` and full Vitest suite, and updated version details across `README.md`, `about/page.tsx`, and GitHub repository metadata.
+
+### Added
+- **Reusable Editorial `<Tooltip>` Component (`UI/Common/Tooltip.tsx`):** Added custom styled tooltips with keyboard focus and edge-aware alignment across the GitHub contribution grid, traffic chart buckets, and footer social links.
+- **Footer Top Gradient Fade:** Added a smooth top fade blending the mountain ridge artwork into the dark solid footer bar in `Footer.tsx`.
+- **Full Country Name Resolution (`CountryFormatter.ts`):** Converted ISO-2 country codes (`PH` → `Philippines`, `US` → `United States`, etc.) in both public `/stats` Visitor Countries and Admin Studio Locations, backed by unit tests.
+- **Responsive GitHub Contribution Grid & Mobile Repo Pagination (`d004f00`, `61043d5`):**
+  - Full-width 53-week GitHub contribution square-tile calendar on desktop and scroll-free compact 20-week calendar on mobile, with matching responsive skeletons keeping decorative lines/stars/plants visible.
+  - Paginated Top Public Repositories at 5 per page on mobile view only.
+  - Refreshed `/stats` header copy to friendly, non-technical language (`07 / SITE STATS` / `Numbers & activity`) and removed the eyebrow star icon.
+
+### Changed
+- **Compact Responsive Brevo Email Templates:** Redesigned `BrevoEmailService.ts` templates with tighter `480px` editorial cards, compact typography/spacing, and mobile `@media (max-width: 480px)` stacking rules (verified via live test send).
+- **Code Modularization & Hygiene:** Split `AdminAuthService.ts` helpers into `AdminAuthHelpers.ts` and `AdminUsersPanel.tsx` requests into `TeamMemberApi.ts` so every `.ts`/`.tsx`/`.rs` source file stays strictly under 300 lines with zero comments and full Prettier formatting.
+
+---
+
 ## [1.1.0] — 2027-01-01
 
 ### Added

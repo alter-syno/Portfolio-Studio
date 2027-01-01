@@ -1,6 +1,7 @@
 "use client";
 
 import type { GitHubContributionWeek } from "@/Infrastructure/Analytics/GitHubStatsService";
+import { Tooltip } from "@/UI/Common/Tooltip";
 
 const LEVEL_CLASSES: Record<0 | 1 | 2 | 3 | 4, string> = {
   0: "bg-paper-deep border-rule/40",
@@ -111,17 +112,37 @@ function ContributionMatrix({
           role="img"
           aria-label={`${total} GitHub contributions in the past year`}
         >
-          {weeks.map((week, wIdx) => (
-            <div key={wIdx} className="grid grid-rows-7 gap-[3px]">
-              {week.days.map((day) => (
-                <span
-                  key={day.date}
-                  title={`${day.count} ${day.count === 1 ? "contribution" : "contributions"} on ${formatDateLabel(day.date)}`}
-                  className={`block aspect-square w-full rounded-[2px] border transition-transform duration-150 hover:scale-125 ${LEVEL_CLASSES[day.level]}`}
-                />
-              ))}
-            </div>
-          ))}
+          {weeks.map((week, wIdx) => {
+            const align =
+              wIdx < 4 ? "start" : wIdx > weekCount - 5 ? "end" : "center";
+            return (
+              <div key={wIdx} className="grid grid-rows-7 gap-[3px]">
+                {week.days.map((day) => (
+                  <Tooltip
+                    key={day.date}
+                    align={align}
+                    className="block w-full"
+                    content={
+                      <span>
+                        <strong>
+                          {day.count}{" "}
+                          {day.count === 1 ? "contribution" : "contributions"}
+                        </strong>{" "}
+                        <span className="text-paper/75">
+                          on {formatDateLabel(day.date)}
+                        </span>
+                      </span>
+                    }
+                  >
+                    <span
+                      tabIndex={0}
+                      className={`block aspect-square w-full rounded-[2px] border transition-transform duration-150 hover:scale-125 focus-visible:scale-125 focus-visible:outline-none ${LEVEL_CLASSES[day.level]}`}
+                    />
+                  </Tooltip>
+                ))}
+              </div>
+            );
+          })}
         </div>
       </div>
     </div>

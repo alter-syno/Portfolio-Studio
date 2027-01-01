@@ -4,6 +4,7 @@ import type {
   RankedMetric,
   TimeBucket,
 } from "@/UI/Admin/Analytics/AnalyticsTypes";
+import { Tooltip } from "@/UI/Common/Tooltip";
 
 export function TrafficSeriesChart({ series }: { series: TimeBucket[] }) {
   if (series.length === 0) {
@@ -40,8 +41,8 @@ export function TrafficSeriesChart({ series }: { series: TimeBucket[] }) {
         </div>
       </div>
 
-      <div className="flex h-[170px] items-end gap-1.5 overflow-x-auto border-b border-rule pb-2">
-        {series.map((bucket) => {
+      <div className="flex h-[170px] items-end gap-1.5 overflow-x-auto overflow-y-visible border-b border-rule pt-8 pb-2">
+        {series.map((bucket, idx) => {
           const viewPct = Math.max(
             6,
             Math.round((bucket.pageviews / maxViews) * 100)
@@ -54,27 +55,39 @@ export function TrafficSeriesChart({ series }: { series: TimeBucket[] }) {
             bucket.label.length > 10
               ? bucket.label.slice(11, 16)
               : bucket.label.slice(5);
+          const align =
+            idx < 2 ? "start" : idx > series.length - 3 ? "end" : "center";
 
           return (
-            <div
+            <Tooltip
               key={bucket.label}
-              title={`${bucket.label}: ${bucket.pageviews} views, ${bucket.visitors} visitors`}
-              className="group flex h-full min-w-[26px] flex-1 flex-col items-center justify-end gap-1"
+              align={align}
+              className="flex h-full min-w-[26px] flex-1"
+              content={
+                <span>
+                  <strong>{bucket.label}</strong>:{" "}
+                  <span className="text-paper/80">
+                    {bucket.pageviews} views · {bucket.visitors} visitors
+                  </span>
+                </span>
+              }
             >
-              <div className="flex h-full w-full items-end justify-center gap-0.5">
-                <div
-                  className="w-1/2 max-w-[14px] rounded-t-[1px] bg-ink/85 transition-opacity group-hover:opacity-100"
-                  style={{ height: `${viewPct}%` }}
-                />
-                <div
-                  className="w-1/2 max-w-[14px] rounded-t-[1px] bg-accent/90 transition-opacity group-hover:opacity-100"
-                  style={{ height: `${visPct}%` }}
-                />
+              <div className="group flex h-full w-full flex-col items-center justify-end gap-1">
+                <div className="flex h-full w-full items-end justify-center gap-0.5">
+                  <div
+                    className="w-1/2 max-w-[14px] rounded-t-[1px] bg-ink/85 transition-opacity group-hover:opacity-100"
+                    style={{ height: `${viewPct}%` }}
+                  />
+                  <div
+                    className="w-1/2 max-w-[14px] rounded-t-[1px] bg-accent/90 transition-opacity group-hover:opacity-100"
+                    style={{ height: `${visPct}%` }}
+                  />
+                </div>
+                <span className="font-mono text-[0.62rem] text-ink-muted">
+                  {shortLabel}
+                </span>
               </div>
-              <span className="font-mono text-[0.62rem] text-ink-muted">
-                {shortLabel}
-              </span>
-            </div>
+            </Tooltip>
           );
         })}
       </div>

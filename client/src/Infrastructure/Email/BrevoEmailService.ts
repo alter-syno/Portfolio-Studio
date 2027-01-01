@@ -23,11 +23,11 @@ export class BrevoEmailService {
     this.senderEmail = process.env.BREVO_SENDER_EMAIL;
     this.senderName = process.env.BREVO_SENDER_NAME || "Jhon Ladines";
     this.siteUrl = (
-      process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000"
+      process.env.NEXT_PUBLIC_SITE_URL || "https://www.jhonladines.top"
     ).replace(/\/+$/, "");
   }
 
-  private renderEditorialLayout(params: {
+  public renderEditorialLayout(params: {
     eyebrow: string;
     heading: string;
     headingItalic?: string;
@@ -38,66 +38,69 @@ export class BrevoEmailService {
   }): string {
     const ctaBlock =
       params.ctaLabel && params.ctaUrl
-        ? `
-          <div style="margin-top:24px;">
-            <a href="${params.ctaUrl}" style="display:inline-block; background:#161513; color:#ece5da; text-decoration:none; font-family:'IBM Plex Mono',ui-monospace,SFMono-Regular,Menlo,monospace; font-size:13px; letter-spacing:0.03em; padding:11px 22px; border:1px solid #161513;">
-              ${this.escapeHtml(params.ctaLabel)} &rarr;
-            </a>
-          </div>
-        `
+        ? `<div style="margin-top:16px;"><a href="${params.ctaUrl}" style="display:inline-block;background:#161513;color:#ece5da;text-decoration:none;font-family:'IBM Plex Mono',ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;letter-spacing:0.03em;padding:9px 16px;border:1px solid #161513;">${this.escapeHtml(params.ctaLabel)} &rarr;</a></div>`
         : "";
 
-    return `
-      <div style="margin:0; padding:36px 16px; background-color:#ece5da; background-image:linear-gradient(to right, rgba(22,21,19,0.05) 1px, transparent 1px), linear-gradient(to bottom, rgba(22,21,19,0.05) 1px, transparent 1px); background-size:48px 48px; color:#161513;">
-        <table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="max-width:600px; margin:0 auto;">
-          <tr>
-            <td style="padding-bottom:14px;">
-              <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
-                <tr>
-                  <td style="font-family:Georgia,'Times New Roman',serif; font-size:18px; color:#161513;">
-                    <span style="color:#c15f3c; font-size:18px; margin-right:6px;">&#10022;</span>
-                    Jhon <em style="font-style:italic;">Ladines</em>
-                  </td>
-                  <td align="right" style="font-family:'IBM Plex Mono',ui-monospace,monospace; font-size:11px; letter-spacing:0.1em; text-transform:uppercase; color:#787166;">
-                    ${this.escapeHtml(params.eyebrow)}
-                  </td>
-                </tr>
-              </table>
-            </td>
-          </tr>
-
-          <tr>
-            <td style="background:#f3ede2; border:1px solid #161513; box-shadow:6px 8px 0 #161513; padding:32px 30px;">
-              <div style="height:2px; width:48px; background:#c15f3c; margin-bottom:18px;"></div>
-
-              <h1 style="margin:0 0 16px; font-family:Georgia,'Times New Roman',serif; font-size:30px; line-height:1.12; font-weight:400; letter-spacing:-0.02em; color:#161513;">
-                ${this.escapeHtml(params.heading)}${
-                  params.headingItalic
-                    ? ` <em style="font-style:italic; color:#35523e;">${this.escapeHtml(params.headingItalic)}</em>`
-                    : ""
-                }
-              </h1>
-
-              <div style="height:1px; background:rgba(22,21,19,0.18); margin:16px 0 20px;"></div>
-
-              ${params.bodyHtml}
-              ${ctaBlock}
-
-              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:28px; border-top:1px solid rgba(22,21,19,0.18); padding-top:14px;">
-                <tr>
-                  <td style="font-family:'IBM Plex Mono',ui-monospace,monospace; font-size:11px; color:#787166; line-height:1.6;">
-                    <span style="color:#35523e;">&#10047;</span> ${this.escapeHtml(params.footerNote)}
-                  </td>
-                  <td align="right" style="font-family:'IBM Plex Mono',ui-monospace,monospace; font-size:11px; color:#787166;">
-                    <a href="${this.siteUrl}" style="color:#161513; text-decoration:underline;">jhonladines.top</a>
-                  </td>
-                </tr>
-              </table>
-            </td>
-          </tr>
-        </table>
-      </div>
-    `;
+    return `<!doctype html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width,initial-scale=1.0" />
+<style>
+@media only screen and (max-width:480px){
+  .mail-wrap{padding:14px 8px !important;}
+  .mail-card{padding:16px 14px !important;box-shadow:3px 4px 0 #161513 !important;}
+  .mail-h1{font-size:20px !important;line-height:1.18 !important;}
+  .mail-kv td{display:block !important;width:100% !important;text-align:left !important;padding:2px 0 !important;}
+  .mail-kv tr td:first-child{padding-top:6px !important;font-size:10px !important;text-transform:uppercase !important;}
+}
+</style>
+</head>
+<body style="margin:0;padding:0;background-color:#ece5da;">
+  <div class="mail-wrap" style="margin:0;padding:20px 12px;background-color:#ece5da;background-image:linear-gradient(to right,rgba(22,21,19,0.045) 1px,transparent 1px),linear-gradient(to bottom,rgba(22,21,19,0.045) 1px,transparent 1px);background-size:36px 36px;color:#161513;">
+    <table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="max-width:480px;margin:0 auto;">
+      <tr>
+        <td style="padding-bottom:8px;">
+          <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
+            <tr>
+              <td style="font-family:Georgia,'Times New Roman',serif;font-size:15px;color:#161513;">
+                <span style="color:#c15f3c;margin-right:4px;">&#10022;</span>Jhon <em style="font-style:italic;">Ladines</em>
+              </td>
+              <td align="right" style="font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:10px;letter-spacing:0.08em;text-transform:uppercase;color:#787166;">
+                ${this.escapeHtml(params.eyebrow)}
+              </td>
+            </tr>
+          </table>
+        </td>
+      </tr>
+      <tr>
+        <td class="mail-card" style="background:#f3ede2;border:1px solid #161513;box-shadow:4px 5px 0 #161513;padding:20px 18px;">
+          <div style="height:2px;width:32px;background:#c15f3c;margin-bottom:12px;"></div>
+          <h1 class="mail-h1" style="margin:0 0 10px;font-family:Georgia,'Times New Roman',serif;font-size:22px;line-height:1.15;font-weight:400;letter-spacing:-0.015em;color:#161513;">
+            ${this.escapeHtml(params.heading)}${
+              params.headingItalic
+                ? ` <em style="font-style:italic;color:#35523e;">${this.escapeHtml(params.headingItalic)}</em>`
+                : ""
+            }
+          </h1>
+          <div style="height:1px;background:rgba(22,21,19,0.16);margin:10px 0 14px;"></div>
+          ${params.bodyHtml}
+          ${ctaBlock}
+          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:18px;border-top:1px solid rgba(22,21,19,0.16);padding-top:10px;">
+            <tr>
+              <td style="font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:10px;color:#787166;line-height:1.5;">
+                <span style="color:#35523e;">&#10047;</span> ${this.escapeHtml(params.footerNote)}
+              </td>
+              <td align="right" style="font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:10px;color:#787166;">
+                <a href="${this.siteUrl}" style="color:#161513;text-decoration:underline;">jhonladines.top</a>
+              </td>
+            </tr>
+          </table>
+        </td>
+      </tr>
+    </table>
+  </div>
+</body>
+</html>`;
   }
 
   public async sendAdminWelcomeEmail(
@@ -111,30 +114,30 @@ export class BrevoEmailService {
     const loginUrl = `${this.siteUrl}/admin/login`;
 
     const bodyHtml = `
-      <p style="font-family:'IBM Plex Mono',ui-monospace,monospace; font-size:13px; line-height:1.75; color:#3f3b35; margin:0 0 18px;">
+      <p style="font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:12px;line-height:1.6;color:#3f3b35;margin:0 0 12px;">
         ${this.escapeHtml(input.invitedByName)} invited you to collaborate inside Portfolio Studio.
       </p>
-      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="font-family:'IBM Plex Mono',ui-monospace,monospace; font-size:12.5px; background:#ece5da; border:1px solid rgba(22,21,19,0.22); padding:14px 16px;">
+      <table class="mail-kv" role="presentation" width="100%" cellpadding="0" cellspacing="0" style="font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11.5px;background:#ece5da;border:1px solid rgba(22,21,19,0.2);padding:8px 12px;">
         <tr>
-          <td style="padding:6px 0; color:#787166;">Username</td>
-          <td align="right" style="padding:6px 0; color:#161513;"><strong>@${this.escapeHtml(input.username)}</strong></td>
+          <td style="padding:4px 0;color:#787166;">Username</td>
+          <td align="right" style="padding:4px 0;color:#161513;"><strong>@${this.escapeHtml(input.username)}</strong></td>
         </tr>
         <tr>
-          <td style="padding:6px 0; color:#787166;">Email</td>
-          <td align="right" style="padding:6px 0; color:#161513;">${this.escapeHtml(input.toEmail)}</td>
+          <td style="padding:4px 0;color:#787166;">Email</td>
+          <td align="right" style="padding:4px 0;color:#161513;word-break:break-all;">${this.escapeHtml(input.toEmail)}</td>
         </tr>
         <tr>
-          <td style="padding:6px 0; color:#787166;">Access Level</td>
-          <td align="right" style="padding:6px 0; color:#35523e;"><strong>${this.escapeHtml(roleLabel)}</strong></td>
+          <td style="padding:4px 0;color:#787166;">Access</td>
+          <td align="right" style="padding:4px 0;color:#35523e;"><strong>${this.escapeHtml(roleLabel)}</strong></td>
         </tr>
       </table>
-      <p style="font-family:'IBM Plex Mono',ui-monospace,monospace; font-size:12.5px; line-height:1.7; color:#3f3b35; margin:18px 0 0;">
-        Sign in with your username or email and password, or continue with Google if this is your Google account.
+      <p style="font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11.5px;line-height:1.6;color:#3f3b35;margin:12px 0 0;">
+        Sign in with your username or email and password, or continue with Google.
       </p>
     `;
 
     const htmlContent = this.renderEditorialLayout({
-      eyebrow: "STUDIO INVITATION",
+      eyebrow: "STUDIO INVITE",
       heading: "Welcome to Studio,",
       headingItalic: input.toName,
       bodyHtml,
@@ -180,17 +183,17 @@ export class BrevoEmailService {
     const ownerEmail = "contact@jhonladines.top";
 
     const ownerBody = `
-      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="font-family:'IBM Plex Mono',ui-monospace,monospace; font-size:12.5px; background:#ece5da; border:1px solid rgba(22,21,19,0.22); padding:14px 16px; margin-bottom:18px;">
+      <table class="mail-kv" role="presentation" width="100%" cellpadding="0" cellspacing="0" style="font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11.5px;background:#ece5da;border:1px solid rgba(22,21,19,0.2);padding:8px 12px;margin-bottom:12px;">
         <tr>
-          <td style="padding:6px 0; color:#787166;">Sender</td>
-          <td align="right" style="padding:6px 0; color:#161513;"><strong>${this.escapeHtml(input.name)}</strong></td>
+          <td style="padding:4px 0;color:#787166;">Sender</td>
+          <td align="right" style="padding:4px 0;color:#161513;"><strong>${this.escapeHtml(input.name)}</strong></td>
         </tr>
         <tr>
-          <td style="padding:6px 0; color:#787166;">Reply-To</td>
-          <td align="right" style="padding:6px 0; color:#161513;">${this.escapeHtml(input.email)}</td>
+          <td style="padding:4px 0;color:#787166;">Reply-To</td>
+          <td align="right" style="padding:4px 0;color:#161513;word-break:break-all;">${this.escapeHtml(input.email)}</td>
         </tr>
       </table>
-      <div style="border-left:2px solid #c15f3c; padding:12px 16px; background:#ece5da; font-family:'IBM Plex Mono',ui-monospace,monospace; font-size:13px; line-height:1.75; color:#161513; white-space:pre-wrap;">${this.escapeHtml(input.message)}</div>
+      <div style="border-left:2px solid #c15f3c;padding:10px 12px;background:#ece5da;font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:12px;line-height:1.6;color:#161513;white-space:pre-wrap;word-break:break-word;">${this.escapeHtml(input.message)}</div>
     `;
 
     const ownerHtml = this.renderEditorialLayout({
@@ -203,10 +206,10 @@ export class BrevoEmailService {
     });
 
     const senderBody = `
-      <p style="font-family:'IBM Plex Mono',ui-monospace,monospace; font-size:13px; line-height:1.75; color:#3f3b35; margin:0 0 18px;">
-        Your message regarding <strong>${this.escapeHtml(input.subject)}</strong> has been received. I will review it and reply directly to ${this.escapeHtml(input.email)}.
+      <p style="font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:12px;line-height:1.6;color:#3f3b35;margin:0 0 12px;">
+        Your message regarding <strong>${this.escapeHtml(input.subject)}</strong> was received. I will reply directly to ${this.escapeHtml(input.email)}.
       </p>
-      <div style="border-left:2px solid #35523e; padding:12px 16px; background:#ece5da; font-family:'IBM Plex Mono',ui-monospace,monospace; font-size:12.5px; line-height:1.7; color:#3f3b35; white-space:pre-wrap;">${this.escapeHtml(input.message)}</div>
+      <div style="border-left:2px solid #35523e;padding:10px 12px;background:#ece5da;font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11.5px;line-height:1.6;color:#3f3b35;white-space:pre-wrap;word-break:break-word;">${this.escapeHtml(input.message)}</div>
     `;
 
     const senderHtml = this.renderEditorialLayout({

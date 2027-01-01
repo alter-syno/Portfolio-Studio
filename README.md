@@ -1,6 +1,6 @@
 # Jhon Ladines — Full-Stack Editorial Portfolio
 
-An open-source, full-stack editorial portfolio built with **Next.js 15**, **Rust (Axum 0.8)**, **MongoDB**, **Supabase PostgreSQL (Prisma + RLS)**, **NextAuth.js v5**, **Cloudinary**, **Brevo**, and **Framer Motion**.
+An open-source, full-stack editorial portfolio built with **Next.js 16 (`16.5.3`)**, **Rust (Axum 0.8)**, **MongoDB**, **Supabase PostgreSQL (Prisma + RLS)**, **NextAuth.js v5**, **Cloudinary**, **Brevo**, and **Framer Motion**.
 
 - **Live Portfolio:** [www.jhonladines.top](https://www.jhonladines.top)
 - **Author:** Jhon Ladines (`contact@jhonladines.top`)
@@ -12,7 +12,7 @@ An open-source, full-stack editorial portfolio built with **Next.js 15**, **Rust
 
 ```text
 Portfolio-Nextjs/
-├── client/                  # Next.js 15 (App Router, React 19, TypeScript, Tailwind v4, Bun)
+├── client/                  # Next.js 16 (App Router, React 19, TypeScript, Tailwind v4, Bun)
 │   ├── prisma/              # Supabase PostgreSQL schema (portfolio_auth) + RLS SQL + JSON seeds
 │   ├── public/              # Static assets, OG images, bespoke editorial article covers
 │   ├── src/
@@ -61,7 +61,7 @@ Portfolio-Nextjs/
 
 | Layer | Technologies |
 | --- | --- |
-| **Client** | Next.js 15.3, React 19, TypeScript 5.8, Tailwind CSS v4, Framer Motion (`LazyMotion`), Lucide React, Zod 4, Bun |
+| **Client** | Next.js 16.5.3, React 19, TypeScript 5.8, Tailwind CSS v4, Framer Motion (`LazyMotion`), Lucide React, Zod 4, Bun |
 | **Auth & RBAC** | NextAuth.js v5 (Credentials + Google OAuth), Prisma ORM 6, Supabase PostgreSQL (`portfolio_auth` schema with RLS), bcryptjs |
 | **Backend API** | Rust (Axum 0.8), Tokio, Tower HTTP, Serde, Reqwest (`rustls-tls`), HMAC-SHA256, MongoDB Driver 3 |
 | **Services & Ops** | MongoDB, Cloudinary, Brevo, Vercel (Client), Render + Docker (Rust Server), GitHub Actions CI/CD, Faber MCP |

@@ -11,6 +11,11 @@ import { ConfirmDialog } from "@/UI/Common/ConfirmDialog";
 import { useToast } from "@/UI/Common/ToastProvider";
 import { AdminCardsSkeleton } from "@/UI/Skeletons/AdminSkeletons";
 import type { AdminRoleItem, AdminRow } from "@/UI/Admin/Team/TeamTypes";
+import {
+  deleteTeamMemberRequest,
+  saveTeamMemberRequest,
+  uploadTeamPhoto,
+} from "@/UI/Admin/Team/TeamMemberApi";
 import { TeamMembersList } from "@/UI/Admin/Team/TeamMembersList";
 import {
   type TeamMemberFormState,
@@ -151,45 +156,14 @@ export function AdminUsersPanel({
         : "This person will be able to sign in to Portfolio Studio with their assigned role.",
       destructive: false,
       action: async () => {
-        let finalPhotoUrl = parsed.data.profilePhoto || "";
-        if (pendingPhotoFile) {
-          const fd = new FormData();
-          fd.append("file", pendingPhotoFile);
-          fd.append("folder", "portfolio/admins");
-          const uploadRes = await fetch(ADMIN_CLIENT_ROUTES.apiMediaUpload, {
-            method: "POST",
-            body: fd,
-          });
-          const uploadData = (await uploadRes.json()) as {
-            data?: { url: string };
-            error?: string;
-          };
-          if (!uploadRes.ok || !uploadData.data?.url) {
-            throw new Error(
-              uploadData.error ||
-                "Photo upload failed — please check your Cloudinary API secret in .env."
-            );
-          }
-          finalPhotoUrl = uploadData.data.url;
-        }
-
-        const res = await fetch(
-          editing
-            ? ADMIN_CLIENT_ROUTES.apiAdminItem(editing.id)
-            : ADMIN_CLIENT_ROUTES.apiAdmins,
-          {
-            method: editing ? "PUT" : "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              ...parsed.data,
-              profilePhoto: finalPhotoUrl,
-            }),
-          }
-        );
-        const data = (await res.json()) as { message?: string; error?: string };
-        if (!res.ok)
-          throw new Error(data.error || "Could not save team member.");
-        pushToast("success", data.message || "Team member saved.");
+        const finalPhotoUrl = pendingPhotoFile
+          ? await uploadTeamPhoto(pendingPhotoFile)
+          : parsed.data.profilePhoto || "";
+        const message = await saveTeamMemberRequest(editing?.id ?? null, {
+          ...parsed.data,
+          profilePhoto: finalPhotoUrl,
+        });
+        pushToast("success", message);
         clearPendingPhoto();
         setFormOpen(false);
         await loadData();
@@ -205,13 +179,8 @@ export function AdminUsersPanel({
         "This immediately revokes their access to Portfolio Studio and removes their account.",
       destructive: true,
       action: async () => {
-        const res = await fetch(ADMIN_CLIENT_ROUTES.apiAdminItem(admin.id), {
-          method: "DELETE",
-        });
-        const data = (await res.json()) as { message?: string; error?: string };
-        if (!res.ok)
-          throw new Error(data.error || "Could not remove team member.");
-        pushToast("success", data.message || "Team member removed.");
+        const message = await deleteTeamMemberRequest(admin.id);
+        pushToast("success", message);
         await loadData();
       },
     });
@@ -274,8 +243,7 @@ export function AdminUsersPanel({
         open={formOpen}
         editing={editing}
         isProtectedAccount={Boolean(
-          editing &&
-            (editing.id === currentAdminId || editing.isSeededPrimary)
+          editing && (editing.id === currentAdminId || editing.isSeededPrimary)
         )}
         roles={roles}
         form={form}

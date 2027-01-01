@@ -8,7 +8,10 @@ import type {
 import {
   ADMIN_PUBLIC_SELECT,
   ADMIN_ROLE_PERMISSIONS_INCLUDE,
+  assertProtectedAdminChange,
   type AuthenticatedAdmin,
+  buildAdminUpdatePayload,
+  isSeededPrimaryAdmin,
   mapAuthenticatedAdmin,
   withDbRetry,
 } from "@/Services/AdminAuthHelpers";
@@ -16,27 +19,6 @@ import {
 export type { AuthenticatedAdmin };
 
 export class AdminAuthService {
-  private isSeededPrimaryAdmin(admin: {
-    username: string;
-    email: string;
-    createdById?: string | null;
-    role: { name: string };
-  }): boolean {
-    const seedUser = (process.env.SEED_ADMIN_USERNAME || "jhon")
-      .trim()
-      .toLowerCase();
-    const seedEmail = (
-      process.env.SEED_ADMIN_EMAIL || "contact@jhonladines.top"
-    )
-      .trim()
-      .toLowerCase();
-    return (
-      admin.username.toLowerCase() === seedUser ||
-      admin.email.toLowerCase() === seedEmail ||
-      (admin.createdById === null && admin.role.name === "SUPER_ADMIN")
-    );
-  }
-
   public async authenticateCredentials(
     identifier: string,
     password: string
@@ -143,7 +125,7 @@ export class AdminAuthService {
     return {
       admins: admins.map(({ createdById, ...rest }) => ({
         ...rest,
-        isSeededPrimary: this.isSeededPrimaryAdmin({ ...rest, createdById }),
+        isSeededPrimary: isSeededPrimaryAdmin({ ...rest, createdById }),
       })),
       roles: roles.map((r) => ({
         id: r.id,
@@ -208,30 +190,22 @@ export class AdminAuthService {
     }
 
     const isSelf = actorId === id;
-    const isSeeded = this.isSeededPrimaryAdmin(target);
+    const isSeeded = isSeededPrimaryAdmin(target);
+    const changingRole = Boolean(
+      input.roleId && input.roleId !== target.roleId
+    );
+    const nextRole =
+      (isSelf || isSeeded) && changingRole && input.roleId
+        ? await prisma.role.findUnique({ where: { id: input.roleId } })
+        : null;
 
-    if (isSelf && input.isActive === false) {
-      throw new Error("You cannot disable your own active admin account.");
-    }
-    if (isSeeded && input.isActive === false) {
-      throw new Error("Cannot disable the primary seeded Owner account.");
-    }
-    if (
-      (isSelf || isSeeded) &&
-      input.roleId &&
-      input.roleId !== target.roleId
-    ) {
-      const nextRole = await prisma.role.findUnique({
-        where: { id: input.roleId },
-      });
-      if (!nextRole || nextRole.name !== "SUPER_ADMIN") {
-        throw new Error(
-          isSeeded
-            ? "Cannot downgrade the primary seeded Owner role."
-            : "You cannot downgrade your own active role."
-        );
-      }
-    }
+    assertProtectedAdminChange({
+      isSelf,
+      isSeeded,
+      nextIsActive: input.isActive,
+      changingRole,
+      nextRoleName: nextRole?.name,
+    });
 
     if (input.username !== undefined) {
       const clash = await prisma.adminUser.findFirst({
@@ -252,18 +226,9 @@ export class AdminAuthService {
       }
     }
 
-    const data: Record<string, unknown> = {};
-    if (input.username !== undefined) data.username = input.username;
-    if (input.name !== undefined) data.name = input.name;
-    if (input.email !== undefined) data.email = input.email;
-    if (input.roleId !== undefined) data.roleId = input.roleId;
-    if (input.profilePhoto !== undefined) {
-      data.profilePhoto = input.profilePhoto || null;
-    }
-    if (input.isActive !== undefined) data.isActive = input.isActive;
-    if (input.password && input.password.length >= 12) {
-      data.passwordHash = await bcrypt.hash(input.password, 12);
-    }
+    const data = await buildAdminUpdatePayload(input, (raw) =>
+      bcrypt.hash(raw, 12)
+    );
 
     const updated = await prisma.adminUser.update({
       where: { id },
@@ -291,7 +256,7 @@ export class AdminAuthService {
     });
     if (!target) throw new Error("Admin account not found.");
 
-    if (this.isSeededPrimaryAdmin(target)) {
+    if (isSeededPrimaryAdmin(target)) {
       throw new Error("Cannot delete the primary seeded Owner account.");
     }
 

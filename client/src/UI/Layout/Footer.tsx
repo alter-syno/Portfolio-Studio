@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
 import { SocialIcon } from "@/UI/Decorations/Icons";
+import { Tooltip } from "@/UI/Common/Tooltip";
 import { SITE_PROFILE, SOCIAL_LINKS } from "@/Data";
 
 function getFooterMeta(pathname: string) {
@@ -179,17 +180,17 @@ export function Footer() {
               aria-label="Social links"
             >
               {SOCIAL_LINKS.map((item) => (
-                <a
-                  key={item.name}
-                  href={item.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label={item.name}
-                  title={item.name}
-                  className="text-ink transition-all duration-200 hover:-translate-y-0.5 hover:text-accent [&>svg]:h-5 [&>svg]:w-5"
-                >
-                  <SocialIcon name={item.icon} />
-                </a>
+                <Tooltip key={item.name} content={item.name}>
+                  <a
+                    href={item.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={item.name}
+                    className="inline-flex text-ink transition-all duration-200 hover:-translate-y-0.5 hover:text-accent [&>svg]:h-5 [&>svg]:w-5"
+                  >
+                    <SocialIcon name={item.icon} />
+                  </a>
+                </Tooltip>
               ))}
             </div>
           </div>
@@ -198,7 +199,7 @@ export function Footer() {
 
       <div
         ref={ridgesRef}
-        className="footer-ridges-wrap pointer-events-none relative z-[3] -mb-0.5 w-full select-none overflow-hidden leading-none"
+        className="footer-ridges-wrap pointer-events-none relative z-[3] -mb-px w-full select-none overflow-hidden leading-none"
         aria-hidden="true"
       >
         <img
@@ -211,9 +212,14 @@ export function Footer() {
           draggable={false}
           className="block h-auto w-full"
         />
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-b from-transparent via-footer-ink/65 to-footer-ink min-[861px]:h-24" />
       </div>
 
-      <div className="relative z-[4] bg-footer-ink pt-[18px] pb-6 text-[0.72rem] text-paper-footer">
+      <div className="relative z-[4] bg-footer-ink pt-4 pb-6 text-[0.72rem] text-paper-footer">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 -top-8 h-8 bg-gradient-to-b from-transparent to-footer-ink"
+        />
         <div className="mx-auto flex w-full max-w-[var(--maxw)] flex-wrap items-center justify-between gap-x-6 gap-y-2.5 px-[var(--gutter)]">
           <span>
             {meta.text}

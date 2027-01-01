@@ -25,8 +25,15 @@ export class SupabaseAuthSeeder {
 
   constructor(prismaClient?: PrismaClient) {
     this.prisma = prismaClient ?? new PrismaClient();
-    const jsonPath = path.resolve(process.cwd(), "prisma", "Seeds", "AuthSeedData.json");
-    this.seedData = JSON.parse(fs.readFileSync(jsonPath, "utf8")) as AuthSeedJson;
+    const jsonPath = path.resolve(
+      process.cwd(),
+      "prisma",
+      "Seeds",
+      "AuthSeedData.json"
+    );
+    this.seedData = JSON.parse(
+      fs.readFileSync(jsonPath, "utf8")
+    ) as AuthSeedJson;
   }
 
   public async verifyConnection(): Promise<void> {
@@ -54,7 +61,10 @@ export class SupabaseAuthSeeder {
     for (const roleCfg of this.seedData.roles) {
       const role = await this.prisma.role.upsert({
         where: { name: roleCfg.name },
-        update: { description: roleCfg.description, isSystem: roleCfg.isSystem },
+        update: {
+          description: roleCfg.description,
+          isSystem: roleCfg.isSystem,
+        },
         create: {
           name: roleCfg.name,
           description: roleCfg.description,
@@ -92,8 +102,12 @@ export class SupabaseAuthSeeder {
   }
 
   public async seedInitialSuperAdmin(superAdminRoleId: string): Promise<void> {
-    const email = (process.env.SEED_ADMIN_EMAIL ?? "contact@jhonladines.top").trim().toLowerCase();
-    const username = (process.env.SEED_ADMIN_USERNAME ?? "jhon").trim().toLowerCase();
+    const email = (process.env.SEED_ADMIN_EMAIL ?? "contact@jhonladines.top")
+      .trim()
+      .toLowerCase();
+    const username = (process.env.SEED_ADMIN_USERNAME ?? "jhon")
+      .trim()
+      .toLowerCase();
     const name = (process.env.SEED_ADMIN_NAME ?? "Jhon Ladines").trim();
     const rawPassword = process.env.SEED_ADMIN_PASSWORD;
 
@@ -119,7 +133,9 @@ export class SupabaseAuthSeeder {
           profilePhoto: existing.profilePhoto ?? this.seedData.defaultPortrait,
         },
       });
-      console.log(`[Seed] Verified existing Super Admin (${username} / ${email}).`);
+      console.log(
+        `[Seed] Verified existing Super Admin (${username} / ${email}).`
+      );
       return;
     }
 
@@ -149,7 +165,12 @@ export class SupabaseAuthSeeder {
   }
 
   public async applySupabaseRls(): Promise<void> {
-    const sqlPath = path.resolve(process.cwd(), "prisma", "sql", "SupabaseRls.sql");
+    const sqlPath = path.resolve(
+      process.cwd(),
+      "prisma",
+      "sql",
+      "SupabaseRls.sql"
+    );
     if (!fs.existsSync(sqlPath)) {
       throw new Error("Missing prisma/sql/SupabaseRls.sql");
     }

@@ -1,7 +1,10 @@
 import { describe, expect, it, vi } from "vitest";
 import { render, screen, fireEvent } from "@testing-library/react";
 import { RequestSigner } from "@/Infrastructure/Security/RequestSigner";
-import { CreateAdminSchema, LoginInputSchema } from "@/Validators/AuthValidator";
+import {
+  CreateAdminSchema,
+  LoginInputSchema,
+} from "@/Validators/AuthValidator";
 import { ConfirmDialog } from "@/UI/Common/ConfirmDialog";
 import { ToastProvider } from "@/UI/Common/ToastProvider";
 import { AdminLoginForm } from "@/UI/Admin/AdminLoginForm";
@@ -40,7 +43,8 @@ describe("Phase 3: Client Security, Validators & Admin UI", () => {
 
   it("validates login and create admin payloads strictly", () => {
     expect(
-      LoginInputSchema.safeParse({ identifier: "jhon", password: "short" }).success
+      LoginInputSchema.safeParse({ identifier: "jhon", password: "short" })
+        .success
     ).toBe(false);
 
     expect(

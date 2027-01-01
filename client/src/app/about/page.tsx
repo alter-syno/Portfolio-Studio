@@ -43,7 +43,7 @@ const PORTFOLIO_STACK = [
     title: "Client Application",
     tone: "forest",
     items: [
-      "Next.js 15 (App Router)",
+      "Next.js 16 (App Router)",
       "React 19",
       "TypeScript 5.8",
       "Tailwind CSS v4",

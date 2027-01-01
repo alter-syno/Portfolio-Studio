@@ -50,7 +50,10 @@ describe("ClientTelemetry", () => {
     });
 
     expect(
-      parseReferrerDomain("https://www.google.com/search?q=jhon", "jhonladines.top")
+      parseReferrerDomain(
+        "https://www.google.com/search?q=jhon",
+        "jhonladines.top"
+      )
     ).toBe("google.com");
     expect(
       parseReferrerDomain("https://jhonladines.top/about", "jhonladines.top")

@@ -80,3 +80,75 @@ export function mapAuthenticatedAdmin(
     ),
   };
 }
+
+export function isSeededPrimaryAdmin(admin: {
+  username: string;
+  email: string;
+  createdById?: string | null;
+  role: { name: string };
+}): boolean {
+  const seedUser = (process.env.SEED_ADMIN_USERNAME || "jhon")
+    .trim()
+    .toLowerCase();
+  const seedEmail = (process.env.SEED_ADMIN_EMAIL || "contact@jhonladines.top")
+    .trim()
+    .toLowerCase();
+  return (
+    admin.username.toLowerCase() === seedUser ||
+    admin.email.toLowerCase() === seedEmail ||
+    (admin.createdById === null && admin.role.name === "SUPER_ADMIN")
+  );
+}
+
+export function assertProtectedAdminChange(params: {
+  isSelf: boolean;
+  isSeeded: boolean;
+  nextIsActive?: boolean;
+  changingRole: boolean;
+  nextRoleName?: string;
+}): void {
+  if (params.isSelf && params.nextIsActive === false) {
+    throw new Error("You cannot disable your own active admin account.");
+  }
+  if (params.isSeeded && params.nextIsActive === false) {
+    throw new Error("Cannot disable the primary seeded Owner account.");
+  }
+  if (
+    (params.isSelf || params.isSeeded) &&
+    params.changingRole &&
+    params.nextRoleName !== "SUPER_ADMIN"
+  ) {
+    throw new Error(
+      params.isSeeded
+        ? "Cannot downgrade the primary seeded Owner role."
+        : "You cannot downgrade your own active role."
+    );
+  }
+}
+
+export async function buildAdminUpdatePayload(
+  input: {
+    username?: string;
+    name?: string;
+    email?: string;
+    roleId?: string;
+    profilePhoto?: string;
+    isActive?: boolean;
+    password?: string;
+  },
+  hashPassword: (raw: string) => Promise<string>
+): Promise<Record<string, unknown>> {
+  const data: Record<string, unknown> = {};
+  if (input.username !== undefined) data.username = input.username;
+  if (input.name !== undefined) data.name = input.name;
+  if (input.email !== undefined) data.email = input.email;
+  if (input.roleId !== undefined) data.roleId = input.roleId;
+  if (input.profilePhoto !== undefined) {
+    data.profilePhoto = input.profilePhoto || null;
+  }
+  if (input.isActive !== undefined) data.isActive = input.isActive;
+  if (input.password && input.password.length >= 12) {
+    data.passwordHash = await hashPassword(input.password);
+  }
+  return data;
+}

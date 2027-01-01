@@ -74,7 +74,9 @@ export async function generateMetadata(): Promise<Metadata> {
     icons: {
       icon: [{ url: "/icons/home.png?v=2", type: "image/png" }],
       shortcut: ["/icons/home.png?v=2"],
-      apple: [{ url: "/icons/home.png?v=2", sizes: "180x180", type: "image/png" }],
+      apple: [
+        { url: "/icons/home.png?v=2", sizes: "180x180", type: "image/png" },
+      ],
     },
     openGraph: {
       type: "website",
