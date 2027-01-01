@@ -201,26 +201,24 @@ export function GuestbookClient({
         return;
       }
       setEntries((prev) =>
-        prev.map((item) =>
-          item.id === id
-            ? {
-                ...item,
-                hasReacted: json.data!.hasReacted,
-                reactionCount: json.data!.reactionCount,
-              }
-            : item
-        )
+        prev.map((item) => (item.id === id ? { ...item, ...json.data! } : item))
       );
     } catch {
       pushToast("error", "Network error while updating reaction.");
     }
   }
 
-  const anyModalOpen =
-    Boolean(pendingEdit) ||
-    Boolean(deletingTarget) ||
-    signOutConfirmOpen ||
-    Boolean(lightbox);
+  const anyModalOpen = Boolean(
+    pendingEdit || deletingTarget || signOutConfirmOpen || lightbox
+  );
+
+  function removePendingPhoto(id: string) {
+    setPendingPhotos((prev) => {
+      const target = prev.find((p) => p.id === id);
+      if (target) URL.revokeObjectURL(target.previewUrl);
+      return prev.filter((p) => p.id !== id);
+    });
+  }
 
   return (
     <div className="relative z-[2] space-y-6">
@@ -263,13 +261,7 @@ export function GuestbookClient({
         onWebsiteChange={setWebsite}
         onMessageChange={setMessage}
         onAddPhotos={(items) => setPendingPhotos((prev) => [...prev, ...items])}
-        onRemovePhoto={(id) =>
-          setPendingPhotos((prev) => {
-            const target = prev.find((p) => p.id === id);
-            if (target) URL.revokeObjectURL(target.previewUrl);
-            return prev.filter((p) => p.id !== id);
-          })
-        }
+        onRemovePhoto={removePendingPhoto}
         onPhotoError={(msg) => pushToast("error", msg)}
         onSubmit={(e) => void handleSubmit(e)}
       />
