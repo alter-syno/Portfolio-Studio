@@ -10,40 +10,46 @@ import { GoLogo, RustLogo } from "@/UI/Decorations/LangLogos";
 import { Reveal } from "@/UI/Decorations/Reveal";
 import { portfolioDataService } from "@/Services/PortfolioDataService";
 
-const NEXTUP_DESCRIPTION =
-  "January 2027 learning track: studying Go and Rust for systems programming, concurrency, and compiled backend tooling.";
+export async function generateMetadata(): Promise<Metadata> {
+  const { profile, studyTracks } = await portfolioDataService.getBundle();
+  const trackNames = studyTracks.map((t) => t.name).filter(Boolean);
+  const focusSummary =
+    trackNames.length > 0 ? trackNames.join(" & ") : profile.nextUp.event;
+  const description = `What ${profile.fullName} is learning and building next: ${focusSummary} — upcoming technical tracks, experiments, and roadmap notes.`;
 
-export const metadata: Metadata = buildPageMetadata({
-  title: "Next Up — Rust & Go",
-  ogTitle: "Next Up — Rust & Go | Jhon Ladines",
-  description: NEXTUP_DESCRIPTION,
-  path: "/nextup",
-  ogImage: "/og/nextup.png?v=2",
-  ogAlt:
-    "Next Up — Rust & Go Systems Programming Learning Track by Jhon Ladines",
-  iconUrl: "/icons/nextup.png?v=2",
-  iconType: "image/png",
-  keywords: [
-    "Rust Learning Roadmap",
-    "Go Systems Programming",
-    "Rust vs Go",
-    "Backend Concurrency",
-    "Axum Rust",
-  ],
-});
+  return buildPageMetadata({
+    title: `Next Up — ${focusSummary}`,
+    ogTitle: `Next Up — ${focusSummary} | ${profile.fullName}`,
+    description,
+    path: "/nextup",
+    ogImage: "/og/nextup.png?v=3",
+    ogAlt: `Next Up — Learning Roadmap & Upcoming Builds by ${profile.fullName}`,
+    iconUrl: "/icons/nextup.png?v=2",
+    iconType: "image/png",
+    keywords: [
+      ...trackNames,
+      "Developer Learning Roadmap",
+      "Next Up",
+      "Upcoming Software Builds",
+    ],
+  });
+}
 
 export default async function NextUpPage() {
-  const { studyTracks, comparisonRows } =
+  const { profile, studyTracks, comparisonRows } =
     await portfolioDataService.getBundle();
+  const trackNames = studyTracks.map((t) => t.name).filter(Boolean);
+  const focusSummary =
+    trackNames.length > 0 ? trackNames.join(" & ") : profile.nextUp.event;
   const breadcrumbJsonLd = buildBreadcrumbJsonLd([
-    { name: "Next Up — Rust & Go", path: "/nextup" },
+    { name: "Next Up", path: "/nextup" },
   ]);
   const pageJsonLd = buildWebPageJsonLd({
     type: "WebPage",
-    name: "Next Up — Rust & Go",
-    description: NEXTUP_DESCRIPTION,
+    name: `Next Up — ${focusSummary}`,
+    description: `What ${profile.fullName} is learning and building next: ${focusSummary}.`,
     path: "/nextup",
-    ogImage: "/og/nextup.png?v=2",
+    ogImage: "/og/nextup.png?v=3",
   });
   return (
     <div className="relative mx-auto w-full max-w-[var(--maxw)] px-[var(--gutter)] pt-5 pb-[60px]">
