@@ -1,14 +1,27 @@
 use axum::{
-    extract::{Extension, Path, State},
+    extract::{Extension, Path, Query, State},
     response::Response,
     Json,
 };
+use serde::Deserialize;
 use serde_json::json;
 
 use crate::controllers::response_helpers::{created_json, ok_json, AppState};
 use crate::models::{GuestbookEntryDoc, ServiceOfferingDoc};
 use crate::security::RlsScope;
 use crate::services::ServiceError;
+
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct DeleteGuestbookQuery {
+    pub author_id: Option<String>,
+}
+
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ReactGuestbookBody {
+    pub author_id: String,
+}
 
 pub struct PortfolioCommunityController;
 
@@ -83,8 +96,25 @@ impl PortfolioCommunityController {
         State(state): State<AppState>,
         Extension(scope): Extension<RlsScope>,
         Path(id): Path<String>,
+        Query(query): Query<DeleteGuestbookQuery>,
     ) -> Result<Response, ServiceError> {
-        state.service.delete_guestbook_entry(&scope, &id).await?;
+        state
+            .service
+            .delete_guestbook_entry(&scope, &id, query.author_id.as_deref())
+            .await?;
         Ok(ok_json(json!({ "deleted": id })))
+    }
+
+    pub async fn react_guestbook_entry(
+        State(state): State<AppState>,
+        Path(id): Path<String>,
+        Json(payload): Json<ReactGuestbookBody>,
+    ) -> Result<Response, ServiceError> {
+        Ok(ok_json(
+            state
+                .service
+                .toggle_guestbook_reaction(&id, &payload.author_id)
+                .await?,
+        ))
     }
 }

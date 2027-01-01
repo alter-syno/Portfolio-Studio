@@ -146,12 +146,17 @@ pub async fn seed_catalog_and_content(
     for gb in &bundle.guestbook_entries {
         let doc_val = GuestbookEntryDoc {
             id: gb.id.clone(),
+            author_id: None,
+            author_avatar: None,
+            author_provider: None,
             name: gb.name.clone(),
             handle: gb.handle.clone(),
             website: gb.website.clone(),
             message: gb.message.clone(),
+            reactions: Vec::new(),
             approved: gb.approved,
             created_at: now,
+            updated_at: None,
         };
         repo.upsert_guestbook_entry(&doc_val).await?;
     }

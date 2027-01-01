@@ -117,16 +117,26 @@ pub struct ServiceOfferingDoc {
 pub struct GuestbookEntryDoc {
     #[serde(default)]
     pub id: String,
+    #[serde(default)]
+    pub author_id: Option<String>,
+    #[serde(default)]
+    pub author_avatar: Option<String>,
+    #[serde(default)]
+    pub author_provider: Option<String>,
     pub name: String,
     #[serde(default)]
     pub handle: Option<String>,
     #[serde(default)]
     pub website: Option<String>,
     pub message: String,
+    #[serde(default)]
+    pub reactions: Vec<String>,
     #[serde(default = "default_true")]
     pub approved: bool,
     #[serde(default = "Utc::now")]
     pub created_at: DateTime<Utc>,
+    #[serde(default)]
+    pub updated_at: Option<DateTime<Utc>>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]

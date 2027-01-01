@@ -1,34 +1,40 @@
 "use client";
 
-import {
-  useCallback,
-  useEffect,
-  useRef,
-  useState,
-  type FormEvent,
-} from "react";
-import { Clock, PenLine } from "lucide-react";
+import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { Clock } from "lucide-react";
+import type { GuestbookSessionUser } from "@/Auth/NextAuthConfig";
 import { PUBLIC_API_ROUTES } from "@/Infrastructure/Routes/RouteRegistry";
 import { GuestbookSubmissionSchema } from "@/Validators/CommunityValidator";
-import { GuestbookFeed } from "@/UI/Sections/GuestbookFeed";
-import type { GuestbookEntry } from "@/Types/Portfolio";
+import { ConfirmDialog } from "@/UI/Common/ConfirmDialog";
+import { GuestbookAuthBanner } from "@/UI/Sections/GuestbookAuthBanner";
+import {
+  GuestbookFeed,
+  type GuestbookViewEntry,
+} from "@/UI/Sections/GuestbookFeed";
+import { GuestbookFormCard } from "@/UI/Sections/GuestbookFormCard";
 
 const NOTES_PER_PAGE = 6;
 
-export function GuestbookClient() {
-  const [entries, setEntries] = useState<GuestbookEntry[]>([]);
+export function GuestbookClient({
+  initialUser,
+  githubEnabled,
+}: {
+  initialUser: GuestbookSessionUser | null;
+  githubEnabled: boolean;
+}) {
+  const [entries, setEntries] = useState<GuestbookViewEntry[]>([]);
   const [loading, setLoading] = useState(true);
   const [page, setPage] = useState(1);
-  const [name, setName] = useState("");
-  const [handle, setHandle] = useState("");
-  const [website, setWebsite] = useState("");
+  const [handle, setHandle] = useState(initialUser?.handle ?? "");
+  const [website, setWebsite] = useState(initialUser?.website ?? "");
   const [message, setMessage] = useState("");
-  const [company, setCompany] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
   const [cooldown, setCooldown] = useState(0);
-  const startedAtRef = useRef<number>(Date.now());
+  const [deletingTarget, setDeletingTarget] =
+    useState<GuestbookViewEntry | null>(null);
+  const [deletingBusy, setDeletingBusy] = useState(false);
 
   const loadEntries = useCallback(async () => {
     setLoading(true);
@@ -36,7 +42,7 @@ export function GuestbookClient() {
       const res = await fetch(PUBLIC_API_ROUTES.guestbook, {
         cache: "no-store",
       });
-      const json = (await res.json()) as { data?: GuestbookEntry[] };
+      const json = (await res.json()) as { data?: GuestbookViewEntry[] };
       setEntries(Array.isArray(json.data) ? json.data : []);
     } catch {
       setEntries([]);
@@ -59,12 +65,12 @@ export function GuestbookClient() {
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
-    if (cooldown > 0 || submitting) return;
+    if (!initialUser || cooldown > 0 || submitting) return;
     setError(null);
     setSuccess(null);
 
     const parsed = GuestbookSubmissionSchema.safeParse({
-      name,
+      name: initialUser.name,
       handle,
       website,
       message,
@@ -79,14 +85,10 @@ export function GuestbookClient() {
       const res = await fetch(PUBLIC_API_ROUTES.guestbook, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          ...parsed.data,
-          company,
-          startedAt: startedAtRef.current,
-        }),
+        body: JSON.stringify(parsed.data),
       });
       const json = (await res.json()) as {
-        data?: GuestbookEntry;
+        data?: GuestbookViewEntry;
         message?: string;
         error?: string;
         retryAfterSeconds?: number;
@@ -105,12 +107,7 @@ export function GuestbookClient() {
       } else {
         await loadEntries();
       }
-      setName("");
-      setHandle("");
-      setWebsite("");
       setMessage("");
-      setCompany("");
-      startedAtRef.current = Date.now();
       setSuccess(json.message || "Your note has been added to the guestbook!");
     } catch {
       setError("Network error while posting your note. Please try again.");
@@ -119,160 +116,161 @@ export function GuestbookClient() {
     }
   }
 
+  async function handleSaveEdit(
+    id: string,
+    payload: { name: string; handle: string; website: string; message: string }
+  ): Promise<boolean> {
+    setError(null);
+    setSuccess(null);
+    try {
+      const res = await fetch(PUBLIC_API_ROUTES.guestbookItem(id), {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      const json = (await res.json()) as {
+        data?: GuestbookViewEntry;
+        message?: string;
+        error?: string;
+      };
+      if (!res.ok || !json.data) {
+        setError(json.error || "Could not update your note.");
+        return false;
+      }
+      setEntries((prev) =>
+        prev.map((item) => (item.id === id ? json.data! : item))
+      );
+      setSuccess(json.message || "Your note has been updated.");
+      return true;
+    } catch {
+      setError("Network error while updating your note.");
+      return false;
+    }
+  }
+
+  async function confirmDelete() {
+    if (!deletingTarget) return;
+    setDeletingBusy(true);
+    setError(null);
+    setSuccess(null);
+    try {
+      const res = await fetch(
+        PUBLIC_API_ROUTES.guestbookItem(deletingTarget.id),
+        { method: "DELETE" }
+      );
+      const json = (await res.json()) as { message?: string; error?: string };
+      if (!res.ok) {
+        setError(json.error || "Could not delete your note.");
+        return;
+      }
+      setEntries((prev) =>
+        prev.filter((item) => item.id !== deletingTarget.id)
+      );
+      setSuccess(json.message || "Your note has been deleted.");
+      setDeletingTarget(null);
+    } catch {
+      setError("Network error while deleting your note.");
+    } finally {
+      setDeletingBusy(false);
+    }
+  }
+
+  async function handleToggleReaction(id: string) {
+    if (!initialUser) {
+      setError("Sign in with Google or GitHub above to react to notes.");
+      return;
+    }
+    setError(null);
+    try {
+      const res = await fetch(PUBLIC_API_ROUTES.guestbookReact(id), {
+        method: "POST",
+      });
+      const json = (await res.json()) as {
+        data?: { id: string; hasReacted: boolean; reactionCount: number };
+        error?: string;
+      };
+      if (!res.ok || !json.data) {
+        setError(json.error || "Could not update reaction.");
+        return;
+      }
+      setEntries((prev) =>
+        prev.map((item) =>
+          item.id === id
+            ? {
+                ...item,
+                hasReacted: json.data!.hasReacted,
+                reactionCount: json.data!.reactionCount,
+              }
+            : item
+        )
+      );
+    } catch {
+      setError("Network error while updating reaction.");
+    }
+  }
+
   return (
-    <div className="relative z-[2] space-y-10">
-      <form
-        onSubmit={(e) => void handleSubmit(e)}
-        noValidate
-        className="space-y-4 rounded-[2px] border border-ink bg-paper-card p-5 shadow-[6px_8px_0_var(--ink)] min-[768px]:p-7"
-      >
+    <div className="relative z-[2] space-y-8">
+      <GuestbookAuthBanner user={initialUser} githubEnabled={githubEnabled} />
+
+      {initialUser ? (
+        <GuestbookFormCard
+          entryCount={entries.length}
+          handle={handle}
+          website={website}
+          message={message}
+          submitting={submitting}
+          cooldown={cooldown}
+          onHandleChange={setHandle}
+          onWebsiteChange={setWebsite}
+          onMessageChange={setMessage}
+          onSubmit={(e) => void handleSubmit(e)}
+        />
+      ) : null}
+
+      {error ? (
         <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -left-[9999px] h-0 w-0 overflow-hidden opacity-0"
+          role="alert"
+          className="flex items-center gap-2 rounded-[2px] border border-maroon bg-maroon/10 px-3.5 py-2.5 font-mono text-[0.76rem] text-maroon"
         >
-          <label htmlFor="gb-company">Company</label>
-          <input
-            id="gb-company"
-            type="text"
-            tabIndex={-1}
-            autoComplete="off"
-            value={company}
-            onChange={(e) => setCompany(e.target.value)}
-          />
-        </div>
-
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-rule pb-3">
-          <h2 className="m-0 font-serif text-[1.25rem] font-normal text-ink">
-            Leave a note
-          </h2>
-          <span className="font-mono text-[0.7rem] text-ink-muted">
-            {entries.length} {entries.length === 1 ? "entry" : "entries"} signed
+          {cooldown > 0 ? <Clock className="h-3.5 w-3.5 shrink-0" /> : null}
+          <span>
+            {error}
+            {cooldown > 0 ? ` (${cooldown}s)` : ""}
           </span>
         </div>
+      ) : null}
 
-        {error ? (
-          <div
-            role="alert"
-            className="flex items-center gap-2 rounded-[2px] border border-maroon bg-maroon/10 px-3 py-2 font-mono text-[0.76rem] text-maroon"
-          >
-            {cooldown > 0 ? <Clock className="h-3.5 w-3.5 shrink-0" /> : null}
-            <span>
-              {error}
-              {cooldown > 0 ? ` (${cooldown}s)` : ""}
-            </span>
-          </div>
-        ) : null}
-
-        {success ? (
-          <div
-            role="status"
-            className="rounded-[2px] border border-forest bg-forest/10 px-3 py-2 font-mono text-[0.76rem] text-forest"
-          >
-            {success}
-          </div>
-        ) : null}
-
-        <div className="grid grid-cols-1 gap-3.5 min-[768px]:grid-cols-3">
-          <div>
-            <label
-              htmlFor="gb-name"
-              className="mb-1 block font-mono text-[0.68rem] uppercase tracking-[0.08em] text-ink"
-            >
-              Name *
-            </label>
-            <input
-              id="gb-name"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              placeholder="Your name"
-              className="w-full rounded-[2px] border border-rule bg-paper px-3 py-2 font-mono text-[0.82rem] text-ink outline-none focus:border-ink"
-            />
-          </div>
-
-          <div>
-            <label
-              htmlFor="gb-handle"
-              className="mb-1 block font-mono text-[0.68rem] uppercase tracking-[0.08em] text-ink-muted"
-            >
-              Handle (optional)
-            </label>
-            <input
-              id="gb-handle"
-              value={handle}
-              onChange={(e) => setHandle(e.target.value)}
-              placeholder="@github or role"
-              className="w-full rounded-[2px] border border-rule bg-paper px-3 py-2 font-mono text-[0.82rem] text-ink outline-none focus:border-ink"
-            />
-          </div>
-
-          <div>
-            <label
-              htmlFor="gb-website"
-              className="mb-1 block font-mono text-[0.68rem] uppercase tracking-[0.08em] text-ink-muted"
-            >
-              Website (optional)
-            </label>
-            <input
-              id="gb-website"
-              type="url"
-              value={website}
-              onChange={(e) => setWebsite(e.target.value)}
-              placeholder="https://yoursite.dev"
-              className="w-full rounded-[2px] border border-rule bg-paper px-3 py-2 font-mono text-[0.82rem] text-ink outline-none focus:border-ink"
-            />
-          </div>
+      {success ? (
+        <div
+          role="status"
+          className="rounded-[2px] border border-forest bg-forest/10 px-3.5 py-2.5 font-mono text-[0.76rem] text-forest"
+        >
+          {success}
         </div>
-
-        <div>
-          <div className="mb-1 flex items-center justify-between">
-            <label
-              htmlFor="gb-message"
-              className="font-mono text-[0.68rem] uppercase tracking-[0.08em] text-ink"
-            >
-              Note *
-            </label>
-            <span className="font-mono text-[0.66rem] text-ink-muted">
-              {message.length}/400
-            </span>
-          </div>
-          <textarea
-            id="gb-message"
-            rows={3}
-            maxLength={400}
-            value={message}
-            onChange={(e) => setMessage(e.target.value)}
-            placeholder="Say hello, share feedback, or drop what you're building..."
-            className="w-full rounded-[2px] border border-rule bg-paper px-3 py-2 font-mono text-[0.82rem] leading-relaxed text-ink outline-none focus:border-ink"
-          />
-        </div>
-
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <span className="font-mono text-[0.7rem] text-ink-muted">
-            Public note · Keep it kind and spam-free
-          </span>
-          <button
-            type="submit"
-            disabled={submitting || cooldown > 0}
-            className="inline-flex cursor-pointer items-center gap-1.5 rounded-[2px] border border-ink bg-ink px-4 py-2 font-mono text-[0.78rem] text-paper transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
-          >
-            <PenLine className="h-3.5 w-3.5" />
-            <span>
-              {submitting
-                ? "Signing..."
-                : cooldown > 0
-                  ? `Wait ${cooldown}s`
-                  : "Sign Guestbook"}
-            </span>
-          </button>
-        </div>
-      </form>
+      ) : null}
 
       <GuestbookFeed
         entries={entries}
         loading={loading}
+        signedIn={Boolean(initialUser)}
         page={page}
         pageSize={NOTES_PER_PAGE}
         onPageChange={setPage}
+        onSaveEdit={handleSaveEdit}
+        onRequestDelete={setDeletingTarget}
+        onToggleReaction={handleToggleReaction}
+      />
+
+      <ConfirmDialog
+        open={Boolean(deletingTarget)}
+        title="Delete your guestbook note?"
+        description="This permanently removes your note from the guestbook wall."
+        confirmLabel="Yes, delete note"
+        destructive
+        busy={deletingBusy}
+        onConfirm={() => void confirmDelete()}
+        onCancel={() => setDeletingTarget(null)}
       />
     </div>
   );

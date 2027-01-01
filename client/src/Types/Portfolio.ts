@@ -116,10 +116,15 @@ export interface ServiceOffering {
 
 export interface GuestbookEntry {
   id: string;
+  authorId?: string | null;
+  authorAvatar?: string | null;
+  authorProvider?: string | null;
   name: string;
   handle?: string | null;
   website?: string | null;
   message: string;
+  reactions: string[];
   approved: boolean;
   createdAt: string;
+  updatedAt?: string | null;
 }

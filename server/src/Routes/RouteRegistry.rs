@@ -179,6 +179,10 @@ impl RouteRegistry {
                     .delete(PortfolioCommunityController::delete_guestbook_entry),
             )
             .route(
+                "/guestbook/{id}/react",
+                axum::routing::post(PortfolioCommunityController::react_guestbook_entry),
+            )
+            .route(
                 "/analytics/events",
                 axum::routing::post(AnalyticsController::record_event),
             )

@@ -8,7 +8,10 @@ use crate::security::RlsScope;
 use crate::services::portfolio_service::{map_repo_err, PortfolioService, ServiceError};
 
 impl PortfolioService {
-    pub async fn list_services(&self, scope: &RlsScope) -> Result<Vec<ServiceOfferingDoc>, ServiceError> {
+    pub async fn list_services(
+        &self,
+        scope: &RlsScope,
+    ) -> Result<Vec<ServiceOfferingDoc>, ServiceError> {
         let filter = if matches!(scope, RlsScope::PublicRead) {
             doc! { "active": true }
         } else {
@@ -79,8 +82,10 @@ impl PortfolioService {
             .website
             .map(|w| w.trim().to_string())
             .filter(|w| !w.is_empty());
+        entry.reactions = Vec::new();
         entry.approved = true;
         entry.created_at = Utc::now();
+        entry.updated_at = None;
         self.repo.insert_guestbook_entry(&entry).await?;
         Ok(entry)
     }
@@ -88,10 +93,46 @@ impl PortfolioService {
     pub async fn update_guestbook_entry(
         &self,
         scope: &RlsScope,
-        entry: GuestbookEntryDoc,
+        mut entry: GuestbookEntryDoc,
     ) -> Result<GuestbookEntryDoc, ServiceError> {
-        Self::require_permission(scope, "content", "update")?;
+        let existing = self
+            .repo
+            .get_guestbook_entry(&entry.id)
+            .await?
+            .ok_or(ServiceError::NotFound)?;
+
+        let is_admin = scope.can("content", "update");
+        let is_owner = existing.author_id.is_some()
+            && existing.author_id == entry.author_id;
+
+        if !is_admin && !is_owner {
+            return Err(ServiceError::Forbidden(
+                "guestbook".into(),
+                "update".into(),
+            ));
+        }
+
         CommunityValidator::validate_guestbook(&entry).map_err(ServiceError::Validation)?;
+        entry.name = entry.name.trim().to_string();
+        entry.message = entry.message.trim().to_string();
+        entry.handle = entry
+            .handle
+            .map(|h| h.trim().to_string())
+            .filter(|h| !h.is_empty());
+        entry.website = entry
+            .website
+            .map(|w| w.trim().to_string())
+            .filter(|w| !w.is_empty());
+        entry.author_id = existing.author_id;
+        entry.author_avatar = entry.author_avatar.or(existing.author_avatar);
+        entry.author_provider = entry.author_provider.or(existing.author_provider);
+        entry.reactions = existing.reactions;
+        entry.created_at = existing.created_at;
+        entry.updated_at = Some(Utc::now());
+        if !is_admin {
+            entry.approved = existing.approved;
+        }
+
         self.repo.upsert_guestbook_entry(&entry).await?;
         Ok(entry)
     }
@@ -100,11 +141,54 @@ impl PortfolioService {
         &self,
         scope: &RlsScope,
         id: &str,
+        requester_author_id: Option<&str>,
     ) -> Result<(), ServiceError> {
-        Self::require_permission(scope, "content", "delete")?;
+        let existing = self
+            .repo
+            .get_guestbook_entry(id)
+            .await?
+            .ok_or(ServiceError::NotFound)?;
+
+        let is_admin = scope.can("content", "delete");
+        let is_owner = match (existing.author_id.as_deref(), requester_author_id) {
+            (Some(a), Some(b)) => !a.is_empty() && a == b,
+            _ => false,
+        };
+
+        if !is_admin && !is_owner {
+            return Err(ServiceError::Forbidden(
+                "guestbook".into(),
+                "delete".into(),
+            ));
+        }
+
         self.repo
             .delete_guestbook_entry(id)
             .await
             .map_err(map_repo_err)
+    }
+
+    pub async fn toggle_guestbook_reaction(
+        &self,
+        id: &str,
+        author_id: &str,
+    ) -> Result<GuestbookEntryDoc, ServiceError> {
+        let trimmed = author_id.trim();
+        if trimmed.is_empty() {
+            return Err(ServiceError::Forbidden("guestbook".into(), "react".into()));
+        }
+        let mut entry = self
+            .repo
+            .get_guestbook_entry(id)
+            .await?
+            .ok_or(ServiceError::NotFound)?;
+
+        if let Some(pos) = entry.reactions.iter().position(|r| r == trimmed) {
+            entry.reactions.remove(pos);
+        } else {
+            entry.reactions.push(trimmed.to_string());
+        }
+        self.repo.upsert_guestbook_entry(&entry).await?;
+        Ok(entry)
     }
 }

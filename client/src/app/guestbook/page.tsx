@@ -1,5 +1,9 @@
 import type { Metadata } from "next";
 import {
+  getGuestbookSession,
+  isGitHubGuestbookEnabled,
+} from "@/Auth/NextAuthConfig";
+import {
   buildBreadcrumbJsonLd,
   buildPageMetadata,
   buildWebPageJsonLd,
@@ -32,7 +36,9 @@ export const metadata: Metadata = buildPageMetadata({
   ],
 });
 
-export default function GuestbookPage() {
+export default async function GuestbookPage() {
+  const user = await getGuestbookSession();
+  const githubEnabled = isGitHubGuestbookEnabled();
   const breadcrumbJsonLd = buildBreadcrumbJsonLd([
     { name: "Guestbook", path: "/guestbook" },
   ]);
@@ -71,7 +77,7 @@ export default function GuestbookPage() {
           </p>
         </div>
 
-        <GuestbookClient />
+        <GuestbookClient initialUser={user} githubEnabled={githubEnabled} />
       </div>
     </div>
   );

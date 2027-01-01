@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { getGuestbookSession } from "@/Auth/NextAuthConfig";
 import { createRustApiClient } from "@/Infrastructure/Http/RustApiClient";
 import { RUST_API_ROUTES } from "@/Infrastructure/Routes/RouteRegistry";
 import { ContactRateLimiter } from "@/Infrastructure/Security/ContactRateLimiter";
@@ -6,13 +7,13 @@ import { GuestbookSubmissionSchema } from "@/Validators/CommunityValidator";
 import type { GuestbookEntry } from "@/Types/Portfolio";
 
 const guestbookRateLimiter = new ContactRateLimiter({
-  ipCooldownMs: 30_000,
+  ipCooldownMs: 20_000,
   ipWindowMs: 15 * 60_000,
-  ipWindowMax: 4,
+  ipWindowMax: 6,
   emailWindowMs: 60 * 60_000,
-  emailWindowMax: 4,
+  emailWindowMax: 6,
   globalWindowMs: 60_000,
-  globalWindowMax: 25,
+  globalWindowMax: 30,
 });
 
 function extractClientIp(request: Request): string {
@@ -26,45 +27,54 @@ function extractClientIp(request: Request): string {
 }
 
 export async function GET() {
+  const session = await getGuestbookSession();
   try {
     const client = createRustApiClient();
     const entries = await client.request<GuestbookEntry[]>({
       method: "GET",
       path: RUST_API_ROUTES.guestbook,
     });
-    return NextResponse.json({
-      data: Array.isArray(entries) ? entries : [],
-    });
+    const list = Array.isArray(entries) ? entries : [];
+    const safeEntries = list.map((entry) => ({
+      ...entry,
+      reactions: Array.isArray(entry.reactions) ? entry.reactions : [],
+      isOwner: Boolean(
+        session && entry.authorId && entry.authorId === session.authorId
+      ),
+      hasReacted: Boolean(
+        session &&
+        Array.isArray(entry.reactions) &&
+        entry.reactions.includes(session.authorId)
+      ),
+      reactionCount: Array.isArray(entry.reactions)
+        ? entry.reactions.length
+        : 0,
+      authorId: undefined,
+    }));
+    return NextResponse.json({ data: safeEntries });
   } catch {
-    return NextResponse.json({
-      data: [],
-      offline: true,
-    });
+    return NextResponse.json({ data: [], offline: true });
   }
 }
 
 export async function POST(request: Request) {
+  const session = await getGuestbookSession();
+  if (!session) {
+    return NextResponse.json(
+      { error: "Please sign in with Google or GitHub to sign the guestbook." },
+      { status: 401 }
+    );
+  }
+
   try {
     const raw = (await request.json()) as Record<string, unknown>;
-    if (typeof raw.company === "string" && raw.company.trim().length > 0) {
-      return NextResponse.json({
-        message: "Thanks for signing the guestbook!",
-      });
-    }
-
-    const startedAt =
-      typeof raw.startedAt === "number" ? raw.startedAt : undefined;
-    if (startedAt && Date.now() - startedAt < 1200) {
-      return NextResponse.json(
-        { error: "Please take a moment before submitting your note." },
-        { status: 429 }
-      );
-    }
-
     const parsed = GuestbookSubmissionSchema.safeParse({
-      name: raw.name,
-      handle: raw.handle,
-      website: raw.website,
+      name:
+        typeof raw.name === "string" && raw.name.trim()
+          ? raw.name
+          : session.name,
+      handle: raw.handle ?? session.handle,
+      website: raw.website ?? session.website,
       message: raw.message,
     });
     if (!parsed.success) {
@@ -78,7 +88,7 @@ export async function POST(request: Request) {
     const ip = extractClientIp(request);
     const guard = guestbookRateLimiter.checkAndConsume({
       ip,
-      email: parsed.data.name.toLowerCase(),
+      email: session.authorId,
       subject: "guestbook",
       message: parsed.data.message,
     });
@@ -90,7 +100,7 @@ export async function POST(request: Request) {
         },
         {
           status: 429,
-          headers: { "Retry-After": String(guard.retryAfterSeconds ?? 30) },
+          headers: { "Retry-After": String(guard.retryAfterSeconds ?? 20) },
         }
       );
     }
@@ -100,6 +110,9 @@ export async function POST(request: Request) {
       method: "POST",
       path: RUST_API_ROUTES.guestbook,
       body: {
+        authorId: session.authorId,
+        authorAvatar: session.image,
+        authorProvider: session.provider,
         name: parsed.data.name,
         handle: parsed.data.handle || null,
         website: parsed.data.website || null,
@@ -109,7 +122,17 @@ export async function POST(request: Request) {
     });
 
     return NextResponse.json(
-      { data: created, message: "Your note has been added to the guestbook!" },
+      {
+        data: {
+          ...created,
+          reactions: [],
+          isOwner: true,
+          hasReacted: false,
+          reactionCount: 0,
+          authorId: undefined,
+        },
+        message: "Your note has been added to the guestbook!",
+      },
       { status: 201 }
     );
   } catch {
