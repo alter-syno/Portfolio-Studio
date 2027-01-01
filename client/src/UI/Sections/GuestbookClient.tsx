@@ -107,15 +107,12 @@ export function GuestbookClient({
       if (!ok) {
         if (status === 429 && json.retryAfterSeconds)
           setCooldown(json.retryAfterSeconds);
-        pushToast("error", json.error || "Could not post your note.");
-        return;
+        return pushToast("error", json.error || "Could not post your note.");
       }
       if (json.data) {
         setEntries((prev) => [json.data!, ...prev]);
         setPage(1);
-      } else {
-        await loadEntries();
-      }
+      } else await loadEntries();
       pendingPhotos.forEach((p) => URL.revokeObjectURL(p.previewUrl));
       setPendingPhotos([]);
       setMessage("");
@@ -130,16 +127,10 @@ export function GuestbookClient({
 
   function handleRequestEdit(draft: PendingEditDraft) {
     const checked = validateGuestbookDraft({
-      name: draft.name,
-      handle: draft.handle,
-      website: draft.website,
-      message: draft.message,
+      ...draft,
       images: draft.existingImages,
     });
-    if (!checked.ok) {
-      pushToast("error", checked.error);
-      return;
-    }
+    if (!checked.ok) return pushToast("error", checked.error);
     setPendingEdit(draft);
   }
 
@@ -153,10 +144,8 @@ export function GuestbookClient({
         pendingEdit.existingImages,
         pendingEdit.pendingFiles
       );
-      if (!ok || !json.data) {
-        pushToast("error", json.error || "Could not update your note.");
-        return;
-      }
+      if (!ok || !json.data)
+        return pushToast("error", json.error || "Could not update your note.");
       setEntries((prev) =>
         prev.map((item) => (item.id === pendingEdit.id ? json.data! : item))
       );
@@ -175,13 +164,9 @@ export function GuestbookClient({
     setDialogBusy(true);
     try {
       const { ok, json } = await deleteGuestbookNote(deletingTarget.id);
-      if (!ok) {
-        pushToast("error", json.error || "Could not delete your note.");
-        return;
-      }
-      setEntries((prev) =>
-        prev.filter((item) => item.id !== deletingTarget.id)
-      );
+      if (!ok)
+        return pushToast("error", json.error || "Could not delete your note.");
+      setEntries((prev) => prev.filter((i) => i.id !== deletingTarget.id));
       setDeletingTarget(null);
       pushToast("success", json.message || "Your note has been deleted.");
     } catch {
