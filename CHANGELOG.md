@@ -17,7 +17,8 @@ All notable changes to **Portfolio-Studio** (`https://www.jhonladines.top`) are 
   - Refreshed `/stats` header copy to friendly, non-technical language (`07 / SITE STATS` / `Numbers & activity`) and removed the eyebrow star icon.
 
 ### Changed
-- **Compact Responsive Brevo Email Templates:** Redesigned `BrevoEmailService.ts` templates with tighter `480px` editorial cards, compact typography/spacing, and mobile `@media (max-width: 480px)` stacking rules (verified via live test send).
+- **Compact Responsive Brevo Email Templates:** Redesigned `BrevoEmailService.ts` (Admin Invite + Contact Inquiry + Contact Confirmation) with compact `440px` editorial cards, mobile `@media (max-width: 480px)` stacking rules, and the portfolio's home starburst (`home.png`) and botanical sprig (`about.png`) icons.
+- **Claude Mascot Hanging Rope Visibility:** Switched `<main>` in `layout.tsx` from `overflow-clip` to `overflow-x-clip` so the hanging mascot string remains fully visible up to the top edge behind the navbar.
 - **Code Modularization & Hygiene:** Split `AdminAuthService.ts` helpers into `AdminAuthHelpers.ts` and `AdminUsersPanel.tsx` requests into `TeamMemberApi.ts` so every `.ts`/`.tsx`/`.rs` source file stays strictly under 300 lines with zero comments and full Prettier formatting.
 
 ---

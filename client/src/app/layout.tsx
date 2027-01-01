@@ -167,7 +167,7 @@ export default async function RootLayout({
         <AnalyticsTracker />
         <MotionProvider>
           <Header />
-          <main className="w-full flex-1 overflow-clip">
+          <main className="w-full flex-1 overflow-x-clip">
             <PageTransition>{children}</PageTransition>
           </main>
           <Footer />
