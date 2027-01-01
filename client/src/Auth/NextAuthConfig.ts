@@ -74,13 +74,15 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       const u = user as Record<string, unknown>;
       if (account?.provider === "google") {
         if (!user.email) return false;
+        const gProfile = profile as { picture?: string } | undefined;
+        const freshAvatar = gProfile?.picture ?? user.image ?? null;
         const authorId = `google:${account.providerAccountId}`;
         try {
           const admin = await adminAuthService.authenticateOAuthAdmin({
             provider: "google",
             email: user.email,
             providerAccountId: account.providerAccountId,
-            image: user.image,
+            image: freshAvatar,
             accessToken: account.access_token,
             refreshToken: account.refresh_token,
             expiresAt: account.expires_at,
@@ -90,7 +92,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
             u.username = admin.username;
             u.role = admin.role;
             u.permissions = admin.permissions;
-            u.image = admin.profilePhoto ?? user.image ?? null;
+            u.image = freshAvatar ?? admin.profilePhoto ?? null;
             u.isAdmin = true;
             u.authorId = authorId;
             u.provider = "google";
@@ -102,6 +104,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         u.username = "";
         u.role = "GUEST";
         u.permissions = [];
+        u.image = freshAvatar;
         u.isAdmin = false;
         u.authorId = authorId;
         u.provider = "google";
@@ -109,7 +112,10 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       }
 
       if (account?.provider === "github") {
-        const gh = profile as { login?: string; html_url?: string } | undefined;
+        const gh = profile as
+          | { login?: string; html_url?: string; avatar_url?: string }
+          | undefined;
+        const freshAvatar = gh?.avatar_url ?? user.image ?? null;
         const authorId = `github:${account.providerAccountId}`;
         if (user.email) {
           try {
@@ -117,7 +123,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
               provider: "github",
               email: user.email,
               providerAccountId: account.providerAccountId,
-              image: user.image,
+              image: freshAvatar,
               accessToken: account.access_token,
               refreshToken: account.refresh_token,
               expiresAt: account.expires_at,
@@ -128,7 +134,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
               u.website = gh?.html_url ?? "";
               u.role = admin.role;
               u.permissions = admin.permissions;
-              u.image = admin.profilePhoto ?? user.image ?? null;
+              u.image = freshAvatar ?? admin.profilePhoto ?? null;
               u.isAdmin = true;
               u.authorId = authorId;
               u.provider = "github";
@@ -142,6 +148,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         u.website = gh?.html_url ?? "";
         u.role = "GUEST";
         u.permissions = [];
+        u.image = freshAvatar;
         u.isAdmin = false;
         u.authorId = authorId;
         u.provider = "github";

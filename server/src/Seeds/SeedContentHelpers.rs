@@ -153,9 +153,11 @@ pub async fn seed_catalog_and_content(
             handle: gb.handle.clone(),
             website: gb.website.clone(),
             message: gb.message.clone(),
+            images: Vec::new(),
             reactions: Vec::new(),
             pinned: true,
             approved: gb.approved,
+            edited_by: None,
             created_at: now,
             updated_at: None,
         };

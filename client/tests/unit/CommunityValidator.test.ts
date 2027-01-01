@@ -45,8 +45,30 @@ describe("CommunityValidator", () => {
       handle: "@alexdev",
       website: "https://alex.dev",
       message: "Loved the hanging Claude mascot and editorial layout!",
+      images: [
+        "https://res.cloudinary.com/demo/image/upload/f_auto,q_auto:eco,w_960,c_limit/sample.jpg",
+      ],
       approved: false,
     });
     expect(valid.success).toBe(true);
+  });
+
+  it("enforces max 5 HTTPS images per guestbook note", () => {
+    const tooMany = GuestbookSubmissionSchema.safeParse({
+      name: "Alex",
+      message: "Here are too many images!",
+      images: Array.from(
+        { length: 6 },
+        (_, i) => `https://res.cloudinary.com/demo/image/upload/img-${i}.webp`
+      ),
+    });
+    expect(tooMany.success).toBe(false);
+
+    const insecure = GuestbookSubmissionSchema.safeParse({
+      name: "Alex",
+      message: "Trying an insecure image link!",
+      images: ["http://example.com/photo.jpg"],
+    });
+    expect(insecure.success).toBe(false);
   });
 });

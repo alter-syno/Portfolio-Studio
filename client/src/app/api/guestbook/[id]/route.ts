@@ -38,6 +38,7 @@ export async function PUT(
     handle: raw.handle ?? "",
     website: raw.website ?? "",
     message: raw.message,
+    images: Array.isArray(raw.images) ? raw.images : [],
   });
   if (!parsed.success) {
     return NextResponse.json(
@@ -60,6 +61,7 @@ export async function PUT(
         handle: parsed.data.handle || null,
         website: parsed.data.website || null,
         message: parsed.data.message,
+        images: parsed.data.images,
         approved: true,
       },
     });

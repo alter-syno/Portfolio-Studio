@@ -10,7 +10,12 @@ import {
   Trash2,
   X,
 } from "lucide-react";
+import { ImageCarousel } from "@/UI/Common/ImageCarousel";
 import { Tooltip } from "@/UI/Common/Tooltip";
+import {
+  GuestbookImagePicker,
+  type PendingGuestbookPhoto,
+} from "@/UI/Sections/GuestbookImagePicker";
 import type {
   GuestbookViewEntry,
   PendingEditDraft,
@@ -26,31 +31,54 @@ function formatNoteDate(iso: string): string {
   });
 }
 
+function getEditedBadge(entry: GuestbookViewEntry): string {
+  if (entry.editedBy === "admin") return " (edited by admin)";
+  if (entry.editedBy === "user" || entry.updatedAt) return " (edited)";
+  return "";
+}
+
 export function GuestbookNoteCard({
   entry,
   signedIn,
   onRequestSaveEdit,
   onRequestDelete,
   onToggleReaction,
+  onOpenLightbox,
+  onPhotoError,
 }: {
   entry: GuestbookViewEntry;
   signedIn: boolean;
   onRequestSaveEdit: (draft: PendingEditDraft) => void;
   onRequestDelete: (entry: GuestbookViewEntry) => void;
   onToggleReaction: (id: string) => Promise<void>;
+  onOpenLightbox: (images: string[], index: number) => void;
+  onPhotoError: (msg: string) => void;
 }) {
   const [editing, setEditing] = useState(false);
   const [editMessage, setEditMessage] = useState(entry.message);
   const [editHandle, setEditHandle] = useState(entry.handle ?? "");
   const [editWebsite, setEditWebsite] = useState(entry.website ?? "");
+  const [editImages, setEditImages] = useState<string[]>(entry.images ?? []);
+  const [pendingPhotos, setPendingPhotos] = useState<PendingGuestbookPhoto[]>(
+    []
+  );
 
   const count = entry.reactionCount ?? entry.reactions?.length ?? 0;
+  const images = entry.images ?? [];
 
   function startEdit() {
     setEditMessage(entry.message);
     setEditHandle(entry.handle ?? "");
     setEditWebsite(entry.website ?? "");
+    setEditImages(entry.images ?? []);
+    setPendingPhotos([]);
     setEditing(true);
+  }
+
+  function cancelEdit() {
+    pendingPhotos.forEach((p) => URL.revokeObjectURL(p.previewUrl));
+    setPendingPhotos([]);
+    setEditing(false);
   }
 
   return (
@@ -61,7 +89,7 @@ export function GuestbookNoteCard({
           : "border-rule"
       }`}
     >
-      <div className="space-y-2.5">
+      <div className="space-y-3">
         {entry.pinned ? (
           <span className="inline-flex items-center gap-1 rounded-[2px] border border-accent/40 bg-accent/10 px-2 py-0.5 font-mono text-[0.62rem] uppercase tracking-[0.08em] text-accent">
             <Pin className="h-3 w-3" />
@@ -92,10 +120,28 @@ export function GuestbookNoteCard({
                 className="w-full rounded-[2px] border border-rule bg-paper px-2.5 py-1.5 font-mono text-[0.74rem] text-ink outline-none focus:border-ink"
               />
             </div>
+            <GuestbookImagePicker
+              existingUrls={editImages}
+              pendingFiles={pendingPhotos}
+              onRemoveExisting={(url) =>
+                setEditImages((prev) => prev.filter((u) => u !== url))
+              }
+              onAddPending={(items) =>
+                setPendingPhotos((prev) => [...prev, ...items])
+              }
+              onRemovePending={(id) => {
+                setPendingPhotos((prev) => {
+                  const target = prev.find((p) => p.id === id);
+                  if (target) URL.revokeObjectURL(target.previewUrl);
+                  return prev.filter((p) => p.id !== id);
+                });
+              }}
+              onError={onPhotoError}
+            />
             <div className="flex items-center justify-end gap-2">
               <button
                 type="button"
-                onClick={() => setEditing(false)}
+                onClick={cancelEdit}
                 className="inline-flex cursor-pointer items-center gap-1 rounded-[2px] border border-rule bg-paper px-2.5 py-1 font-mono text-[0.72rem] text-ink-soft hover:border-ink"
               >
                 <X className="h-3 w-3" />
@@ -110,7 +156,9 @@ export function GuestbookNoteCard({
                     handle: editHandle,
                     website: editWebsite,
                     message: editMessage,
-                    onSuccess: () => setEditing(false),
+                    existingImages: editImages,
+                    pendingFiles: pendingPhotos.map((p) => p.file),
+                    onSuccess: cancelEdit,
                   })
                 }
                 className="inline-flex cursor-pointer items-center gap-1 rounded-[2px] border border-ink bg-ink px-2.5 py-1 font-mono text-[0.72rem] text-paper"
@@ -121,9 +169,18 @@ export function GuestbookNoteCard({
             </div>
           </div>
         ) : (
-          <p className="m-0 whitespace-pre-wrap text-[0.88rem] leading-[1.68] text-ink">
-            &ldquo;{entry.message}&rdquo;
-          </p>
+          <>
+            <p className="m-0 whitespace-pre-wrap text-[0.88rem] leading-[1.68] text-ink">
+              &ldquo;{entry.message}&rdquo;
+            </p>
+            {images.length > 0 ? (
+              <ImageCarousel
+                images={images}
+                altPrefix={`${entry.name}'s photo`}
+                onOpenLightbox={(idx) => onOpenLightbox(images, idx)}
+              />
+            ) : null}
+          </>
         )}
       </div>
 
@@ -163,7 +220,7 @@ export function GuestbookNoteCard({
         <div className="flex items-center gap-2">
           <span className="text-[0.64rem] text-ink-muted">
             {formatNoteDate(entry.createdAt)}
-            {entry.updatedAt ? " · edited" : ""}
+            {getEditedBadge(entry)}
           </span>
 
           <Tooltip

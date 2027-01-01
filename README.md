@@ -48,9 +48,9 @@ Portfolio-Nextjs/
 
 ## Key Features
 
-- **Editorial Public Experience:** Home, About Me (with 1-page ATS-friendly CV download), Tech Stack, Projects, Services (`/services`), Content, Articles (with custom editorial covers), Guestbook (`/guestbook`), Public Stats (`/stats` with 53-week GitHub contribution tiles), Next Up, Contact (with `?subject=` prefill), and a full-viewport 404 page.
+- **Editorial Public Experience:** Home, About Me (with 1-page ATS-friendly CV download), Tech Stack, Projects, Services (`/services`), Content, Articles (with custom editorial covers), Guestbook (`/guestbook` with Google & GitHub OAuth, floating bottom-right chat overlay, up to 5 Cloudinary-optimized photos per note with Instagram-style swipeable carousel & full-view lightbox, `(edited)` / `(edited by admin)` indicators, auto-synced Google/GitHub avatars, pinned notes, and heart reactions), Public Stats (`/stats` with 53-week GitHub contribution tiles), Next Up, Contact (with `?subject=` prefill), and a full-viewport 404 page.
 - **Interactive Mascot & Motion:** Draggable elastic-rope Claude mascot with 60fps damped spring physics and Web Animations `playbackRate` ramping; lightweight `LazyMotion` Framer Motion primitives across all pages.
-- **Hidden Admin Studio (`/admin`):** `noindex` protected dashboard with role-based access control (`SUPER_ADMIN`, `EDITOR`, `VIEWER`), Credentials + Google OAuth login, typed CRUD forms (including Services management and Guestbook moderation), deferred Cloudinary photo uploads, confirmation dialogs, toast animations, and MongoDB + PostgreSQL audit logs.
+- **Hidden Admin Studio (`/admin`):** `noindex` protected dashboard with role-based access control (`SUPER_ADMIN`, `EDITOR`, `VIEWER`), Credentials + Google & GitHub OAuth login, public-wall-mirrored Guestbook moderation studio (live post preview, quick Pin/Hide toggles, inline edit with `(edited by admin)` tagging, photo management, and filters), typed CRUD forms, deferred Cloudinary photo uploads, confirmation dialogs, toast animations, and MongoDB + PostgreSQL audit logs.
 - **Built-In Web Analytics:** Umami/GA-style cookieless pageview tracking across public and admin routes stored in indexed MongoDB (`analytics_events`), with visitor IP resolution, traffic charts, top pages, referrers, devices, browsers, OS, and recent visit logs in `/admin`.
 - **Zero-Trust Backend Security:** The Rust Axum API rejects direct curl/Postman/untrusted calls via HMAC-SHA256 body/path signatures, `X-Internal-Secret`, `X-Client-Id`, ±60s timestamp checks, anti-replay nonces, multi-origin CORS, and per-client rate limiting.
 - **Anti-Spam Contact Pipeline:** Multi-layer rate limiter (per-IP cooldown & window, per-email window, duplicate suppression, global burst shield), honeypot trap, human fill-time check, MongoDB persistence, and editorial Brevo dual emails.
@@ -62,7 +62,7 @@ Portfolio-Nextjs/
 | Layer | Technologies |
 | --- | --- |
 | **Client** | Next.js 16.5.3, React 19, TypeScript 5.8, Tailwind CSS v4, Framer Motion (`LazyMotion`), Lucide React, Zod 4, Bun |
-| **Auth & RBAC** | NextAuth.js v5 (Credentials + Google OAuth), Prisma ORM 6, Supabase PostgreSQL (`portfolio_auth` schema with RLS), bcryptjs |
+| **Auth & RBAC** | NextAuth.js v5 (Credentials + Google & GitHub OAuth), Prisma ORM 6, Supabase PostgreSQL (`portfolio_auth` schema with RLS), bcryptjs |
 | **Backend API** | Rust (Axum 0.8), Tokio, Tower HTTP, Serde, Reqwest (`rustls-tls`), HMAC-SHA256, MongoDB Driver 3 |
 | **Services & Ops** | MongoDB, Cloudinary, Brevo, Vercel (Client), Render + Docker (Rust Server), GitHub Actions CI/CD, Faber MCP |
 | **Testing** | Vitest, Testing Library, Playwright, Cargo Test |

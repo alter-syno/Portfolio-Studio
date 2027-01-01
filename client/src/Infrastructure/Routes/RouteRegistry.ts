@@ -16,6 +16,7 @@ export const RUST_API_ROUTES = {
   comparisonRows: "/api/v1/comparison-rows",
   services: "/api/v1/services",
   guestbook: "/api/v1/guestbook",
+  guestbookSyncAvatar: "/api/v1/guestbook/sync-avatar",
   guestbookItem: (id: string) => `/api/v1/guestbook/${encodeURIComponent(id)}`,
   guestbookReact: (id: string) =>
     `/api/v1/guestbook/${encodeURIComponent(id)}/react`,
@@ -93,6 +94,7 @@ export const ADMIN_CLIENT_ROUTES = {
 export const PUBLIC_API_ROUTES = {
   contact: "/api/contact",
   guestbook: "/api/guestbook",
+  guestbookUpload: "/api/guestbook/upload",
   guestbookItem: (id: string) => `/api/guestbook/${encodeURIComponent(id)}`,
   guestbookReact: (id: string) =>
     `/api/guestbook/${encodeURIComponent(id)}/react`,

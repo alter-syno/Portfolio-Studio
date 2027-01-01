@@ -58,6 +58,16 @@ export const GuestbookSubmissionSchema = z.object({
     .trim()
     .min(4, "Please write at least 4 characters.")
     .max(400, "Message must be 400 characters or fewer."),
+  images: z
+    .array(
+      z
+        .string()
+        .trim()
+        .url("Each image must be a valid URL.")
+        .refine((v) => v.startsWith("https://"), "Each image must use HTTPS.")
+    )
+    .max(5, "You can attach up to 5 images per note.")
+    .default([]),
 });
 
 export const GuestbookAdminSchema = GuestbookSubmissionSchema.extend({

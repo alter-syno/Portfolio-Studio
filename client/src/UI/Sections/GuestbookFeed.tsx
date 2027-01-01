@@ -17,6 +17,8 @@ export interface PendingEditDraft {
   handle: string;
   website: string;
   message: string;
+  existingImages: string[];
+  pendingFiles: File[];
   onSuccess: () => void;
 }
 
@@ -30,6 +32,8 @@ export function GuestbookFeed({
   onRequestSaveEdit,
   onRequestDelete,
   onToggleReaction,
+  onOpenLightbox,
+  onPhotoError,
 }: {
   entries: GuestbookViewEntry[];
   loading: boolean;
@@ -40,6 +44,8 @@ export function GuestbookFeed({
   onRequestSaveEdit: (draft: PendingEditDraft) => void;
   onRequestDelete: (entry: GuestbookViewEntry) => void;
   onToggleReaction: (id: string) => Promise<void>;
+  onOpenLightbox: (images: string[], index: number) => void;
+  onPhotoError: (msg: string) => void;
 }) {
   if (loading) return <GuestbookFeedSkeleton />;
 
@@ -75,6 +81,8 @@ export function GuestbookFeed({
             onRequestSaveEdit={onRequestSaveEdit}
             onRequestDelete={onRequestDelete}
             onToggleReaction={onToggleReaction}
+            onOpenLightbox={onOpenLightbox}
+            onPhotoError={onPhotoError}
           />
         ))}
       </div>

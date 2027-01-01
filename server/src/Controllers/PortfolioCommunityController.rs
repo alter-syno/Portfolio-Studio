@@ -23,6 +23,13 @@ pub struct ReactGuestbookBody {
     pub author_id: String,
 }
 
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct SyncGuestbookAvatarBody {
+    pub author_id: String,
+    pub avatar_url: String,
+}
+
 pub struct PortfolioCommunityController;
 
 impl PortfolioCommunityController {
@@ -116,5 +123,16 @@ impl PortfolioCommunityController {
                 .toggle_guestbook_reaction(&id, &payload.author_id)
                 .await?,
         ))
+    }
+
+    pub async fn sync_guestbook_avatar(
+        State(state): State<AppState>,
+        Json(payload): Json<SyncGuestbookAvatarBody>,
+    ) -> Result<Response, ServiceError> {
+        let updated = state
+            .service
+            .sync_guestbook_avatar(&payload.author_id, &payload.avatar_url)
+            .await?;
+        Ok(ok_json(json!({ "updated": updated })))
     }
 }

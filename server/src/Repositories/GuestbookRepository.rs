@@ -65,4 +65,19 @@ impl PortfolioRepository {
         }
         Ok(())
     }
+
+    pub async fn sync_guestbook_author_avatar(
+        &self,
+        author_id: &str,
+        avatar_url: &str,
+    ) -> Result<u64, RepositoryError> {
+        let res = self
+            .guestbook_entries()
+            .update_many(
+                doc! { "authorId": author_id },
+                doc! { "$set": { "authorAvatar": avatar_url } },
+            )
+            .await?;
+        Ok(res.modified_count)
+    }
 }

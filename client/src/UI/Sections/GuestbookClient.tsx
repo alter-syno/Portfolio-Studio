@@ -2,26 +2,26 @@
 
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { signOut } from "next-auth/react";
-import { MessageSquarePlus } from "lucide-react";
 import type { GuestbookSessionUser } from "@/Auth/NextAuthConfig";
-import { GuestbookSubmissionSchema } from "@/Validators/CommunityValidator";
-import { FloatingOverlay } from "@/UI/Common/FloatingOverlay";
+import { ImageLightboxModal } from "@/UI/Common/ImageLightboxModal";
 import { useToast } from "@/UI/Common/ToastProvider";
-import { GuestbookConfirmDialogs } from "@/UI/Sections/GuestbookConfirmDialogs";
 import {
   deleteGuestbookNote,
   fetchGuestbookEntries,
-  postGuestbookNote,
-  putGuestbookNote,
   reactGuestbookNote,
+  submitGuestbookWithPhotos,
+  updateGuestbookWithPhotos,
+  validateGuestbookDraft,
 } from "@/UI/Sections/GuestbookApi";
-import { GuestbookAuthBanner } from "@/UI/Sections/GuestbookAuthBanner";
+import { GuestbookComposerOverlay } from "@/UI/Sections/GuestbookComposerOverlay";
+import { GuestbookConfirmDialogs } from "@/UI/Sections/GuestbookConfirmDialogs";
 import {
   GuestbookFeed,
   type GuestbookViewEntry,
   type PendingEditDraft,
 } from "@/UI/Sections/GuestbookFeed";
-import { GuestbookFormCard } from "@/UI/Sections/GuestbookFormCard";
+import type { PendingGuestbookPhoto } from "@/UI/Sections/GuestbookImagePicker";
+import { GuestbookWallHeader } from "@/UI/Sections/GuestbookWallHeader";
 
 const NOTES_PER_PAGE = 6;
 
@@ -40,6 +40,9 @@ export function GuestbookClient({
   const [handle, setHandle] = useState(initialUser?.handle ?? "");
   const [website, setWebsite] = useState(initialUser?.website ?? "");
   const [message, setMessage] = useState("");
+  const [pendingPhotos, setPendingPhotos] = useState<PendingGuestbookPhoto[]>(
+    []
+  );
   const [submitting, setSubmitting] = useState(false);
   const [cooldown, setCooldown] = useState(0);
   const [pendingEdit, setPendingEdit] = useState<PendingEditDraft | null>(null);
@@ -47,6 +50,10 @@ export function GuestbookClient({
     useState<GuestbookViewEntry | null>(null);
   const [signOutConfirmOpen, setSignOutConfirmOpen] = useState(false);
   const [dialogBusy, setDialogBusy] = useState(false);
+  const [lightbox, setLightbox] = useState<{
+    images: string[];
+    index: number;
+  } | null>(null);
 
   const loadEntries = useCallback(async () => {
     setLoading(true);
@@ -76,24 +83,27 @@ export function GuestbookClient({
     e.preventDefault();
     if (!initialUser || cooldown > 0 || submitting) return;
 
-    const parsed = GuestbookSubmissionSchema.safeParse({
+    const checked = validateGuestbookDraft({
       name: initialUser.name,
       handle,
       website,
       message,
+      images: [],
     });
-    if (!parsed.success) {
-      pushToast("error", parsed.error.issues[0]?.message || "Check your note.");
+    if (!checked.ok) {
+      pushToast("error", checked.error);
       return;
     }
 
     setSubmitting(true);
     try {
-      const { ok, status, json } = await postGuestbookNote(parsed.data);
+      const { ok, status, json } = await submitGuestbookWithPhotos(
+        checked.data,
+        pendingPhotos.map((p) => p.file)
+      );
       if (!ok) {
-        if (status === 429 && json.retryAfterSeconds) {
+        if (status === 429 && json.retryAfterSeconds)
           setCooldown(json.retryAfterSeconds);
-        }
         pushToast("error", json.error || "Could not post your note.");
         return;
       }
@@ -103,28 +113,28 @@ export function GuestbookClient({
       } else {
         await loadEntries();
       }
+      pendingPhotos.forEach((p) => URL.revokeObjectURL(p.previewUrl));
+      setPendingPhotos([]);
       setMessage("");
       setOverlayOpen(false);
       pushToast("success", json.message || "Added to the guestbook!");
-    } catch {
-      pushToast("error", "Network error while posting your note.");
+    } catch (err) {
+      pushToast("error", err instanceof Error ? err.message : "Network error.");
     } finally {
       setSubmitting(false);
     }
   }
 
   function handleRequestEdit(draft: PendingEditDraft) {
-    const parsed = GuestbookSubmissionSchema.safeParse({
+    const checked = validateGuestbookDraft({
       name: draft.name,
       handle: draft.handle,
       website: draft.website,
       message: draft.message,
+      images: draft.existingImages,
     });
-    if (!parsed.success) {
-      pushToast(
-        "error",
-        parsed.error.issues[0]?.message || "Check your edited note."
-      );
+    if (!checked.ok) {
+      pushToast("error", checked.error);
       return;
     }
     setPendingEdit(draft);
@@ -134,12 +144,12 @@ export function GuestbookClient({
     if (!pendingEdit) return;
     setDialogBusy(true);
     try {
-      const { ok, json } = await putGuestbookNote(pendingEdit.id, {
-        name: pendingEdit.name,
-        handle: pendingEdit.handle,
-        website: pendingEdit.website,
-        message: pendingEdit.message,
-      });
+      const { ok, json } = await updateGuestbookWithPhotos(
+        pendingEdit.id,
+        pendingEdit,
+        pendingEdit.existingImages,
+        pendingEdit.pendingFiles
+      );
       if (!ok || !json.data) {
         pushToast("error", json.error || "Could not update your note.");
         return;
@@ -150,8 +160,8 @@ export function GuestbookClient({
       pendingEdit.onSuccess();
       setPendingEdit(null);
       pushToast("success", json.message || "Your note has been updated.");
-    } catch {
-      pushToast("error", "Network error while updating your note.");
+    } catch (err) {
+      pushToast("error", err instanceof Error ? err.message : "Network error.");
     } finally {
       setDialogBusy(false);
     }
@@ -206,26 +216,20 @@ export function GuestbookClient({
     }
   }
 
-  const anyDialogOpen =
-    Boolean(pendingEdit) || Boolean(deletingTarget) || signOutConfirmOpen;
+  const anyModalOpen =
+    Boolean(pendingEdit) ||
+    Boolean(deletingTarget) ||
+    signOutConfirmOpen ||
+    Boolean(lightbox);
 
   return (
     <div className="relative z-[2] space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-[2px] border border-rule bg-paper-card px-4 py-3 font-mono text-[0.76rem]">
-        <span className="text-ink-muted">
-          {loading
-            ? "Loading community wall..."
-            : `${entries.length} ${entries.length === 1 ? "note" : "notes"} on the wall`}
-        </span>
-        <button
-          type="button"
-          onClick={() => setOverlayOpen(true)}
-          className="inline-flex cursor-pointer items-center gap-1.5 text-ink underline decoration-1 underline-offset-4 transition-colors hover:text-accent"
-        >
-          <MessageSquarePlus className="h-3.5 w-3.5" />
-          <span>{initialUser ? "Leave a note" : "Sign in to write"}</span>
-        </button>
-      </div>
+      <GuestbookWallHeader
+        loading={loading}
+        count={entries.length}
+        signedIn={Boolean(initialUser)}
+        onOpenComposer={() => setOverlayOpen(true)}
+      />
 
       <GuestbookFeed
         entries={entries}
@@ -237,46 +241,45 @@ export function GuestbookClient({
         onRequestSaveEdit={handleRequestEdit}
         onRequestDelete={setDeletingTarget}
         onToggleReaction={handleToggleReaction}
+        onOpenLightbox={(images, index) => setLightbox({ images, index })}
+        onPhotoError={(msg) => pushToast("error", msg)}
       />
 
-      <FloatingOverlay
+      <GuestbookComposerOverlay
         open={overlayOpen}
+        closeOnEscape={!anyModalOpen}
+        user={initialUser}
+        githubEnabled={githubEnabled}
+        handle={handle}
+        website={website}
+        message={message}
+        pendingPhotos={pendingPhotos}
+        submitting={submitting}
+        cooldown={cooldown}
         onToggle={() => setOverlayOpen((prev) => !prev)}
         onClose={() => setOverlayOpen(false)}
-        closeOnEscape={!anyDialogOpen}
-        triggerLabel={
-          initialUser ? "Leave a guestbook note" : "Sign in to leave a note"
+        onRequestSignOut={() => setSignOutConfirmOpen(true)}
+        onHandleChange={setHandle}
+        onWebsiteChange={setWebsite}
+        onMessageChange={setMessage}
+        onAddPhotos={(items) => setPendingPhotos((prev) => [...prev, ...items])}
+        onRemovePhoto={(id) =>
+          setPendingPhotos((prev) => {
+            const target = prev.find((p) => p.id === id);
+            if (target) URL.revokeObjectURL(target.previewUrl);
+            return prev.filter((p) => p.id !== id);
+          })
         }
-        closeLabel="Close guestbook composer"
-        triggerIcon={<MessageSquarePlus className="h-5 w-5" />}
-      >
-        {initialUser ? (
-          <div>
-            <GuestbookAuthBanner
-              user={initialUser}
-              githubEnabled={githubEnabled}
-              onRequestSignOut={() => setSignOutConfirmOpen(true)}
-            />
-            <GuestbookFormCard
-              handle={handle}
-              website={website}
-              message={message}
-              submitting={submitting}
-              cooldown={cooldown}
-              onHandleChange={setHandle}
-              onWebsiteChange={setWebsite}
-              onMessageChange={setMessage}
-              onSubmit={(e) => void handleSubmit(e)}
-            />
-          </div>
-        ) : (
-          <GuestbookAuthBanner
-            user={null}
-            githubEnabled={githubEnabled}
-            onRequestSignOut={() => setSignOutConfirmOpen(true)}
-          />
-        )}
-      </FloatingOverlay>
+        onPhotoError={(msg) => pushToast("error", msg)}
+        onSubmit={(e) => void handleSubmit(e)}
+      />
+
+      <ImageLightboxModal
+        open={Boolean(lightbox)}
+        images={lightbox?.images ?? []}
+        initialIndex={lightbox?.index ?? 0}
+        onClose={() => setLightbox(null)}
+      />
 
       <GuestbookConfirmDialogs
         editOpen={Boolean(pendingEdit)}

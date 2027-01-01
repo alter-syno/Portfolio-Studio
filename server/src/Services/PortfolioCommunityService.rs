@@ -82,9 +82,17 @@ impl PortfolioService {
             .website
             .map(|w| w.trim().to_string())
             .filter(|w| !w.is_empty());
+        entry.images = entry
+            .images
+            .into_iter()
+            .map(|u| u.trim().to_string())
+            .filter(|u| !u.is_empty())
+            .take(5)
+            .collect();
         entry.reactions = Vec::new();
         entry.pinned = false;
         entry.approved = true;
+        entry.edited_by = None;
         entry.created_at = Utc::now();
         entry.updated_at = None;
         self.repo.insert_guestbook_entry(&entry).await?;
@@ -124,12 +132,34 @@ impl PortfolioService {
             .website
             .map(|w| w.trim().to_string())
             .filter(|w| !w.is_empty());
+        entry.images = entry
+            .images
+            .into_iter()
+            .map(|u| u.trim().to_string())
+            .filter(|u| !u.is_empty())
+            .take(5)
+            .collect();
+
+        let content_changed = entry.name != existing.name
+            || entry.message != existing.message
+            || entry.handle != existing.handle
+            || entry.website != existing.website
+            || entry.images != existing.images;
+
         entry.author_id = existing.author_id;
         entry.author_avatar = entry.author_avatar.or(existing.author_avatar);
         entry.author_provider = entry.author_provider.or(existing.author_provider);
         entry.reactions = existing.reactions;
         entry.created_at = existing.created_at;
-        entry.updated_at = Some(Utc::now());
+
+        if content_changed {
+            entry.updated_at = Some(Utc::now());
+            entry.edited_by = Some(if is_admin { "admin" } else { "user" }.to_string());
+        } else {
+            entry.updated_at = existing.updated_at;
+            entry.edited_by = existing.edited_by;
+        }
+
         if !is_admin {
             entry.approved = existing.approved;
             entry.pinned = existing.pinned;
@@ -192,5 +222,21 @@ impl PortfolioService {
         }
         self.repo.upsert_guestbook_entry(&entry).await?;
         Ok(entry)
+    }
+
+    pub async fn sync_guestbook_avatar(
+        &self,
+        author_id: &str,
+        avatar_url: &str,
+    ) -> Result<u64, ServiceError> {
+        let trimmed_id = author_id.trim();
+        let trimmed_url = avatar_url.trim();
+        if trimmed_id.is_empty() || !trimmed_url.starts_with("https://") {
+            return Ok(0);
+        }
+        Ok(self
+            .repo
+            .sync_guestbook_author_avatar(trimmed_id, trimmed_url)
+            .await?)
     }
 }

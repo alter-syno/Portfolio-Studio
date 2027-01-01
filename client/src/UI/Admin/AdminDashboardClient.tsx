@@ -16,6 +16,7 @@ import {
 import { ContentCurves, SpeakingOrbits } from "@/UI/Decorations/Orbits";
 import { ConfirmDialog } from "@/UI/Common/ConfirmDialog";
 import { PortfolioCrudPanel } from "@/UI/Admin/PortfolioCrudPanel";
+import { AdminGuestbookPanel } from "@/UI/Admin/Guestbook/AdminGuestbookPanel";
 import { AdminUsersPanel } from "@/UI/Admin/AdminUsersPanel";
 import { ActivityLogsPanel } from "@/UI/Admin/ActivityLogsPanel";
 import { AnalyticsPanel } from "@/UI/Admin/Analytics/AnalyticsPanel";
@@ -150,6 +151,11 @@ export function AdminDashboardClient({
               <AdminUsersPanel currentAdminId={session.id} />
             )}
           </>
+        ) : activeSection === "guestbook" ? (
+          <AdminGuestbookPanel
+            canUpdate={can("content", "update")}
+            canDelete={can("content", "delete")}
+          />
         ) : (
           <PortfolioCrudPanel
             resource={activeSection}

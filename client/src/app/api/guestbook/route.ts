@@ -30,27 +30,45 @@ export async function GET() {
   const session = await getGuestbookSession();
   try {
     const client = createRustApiClient();
+    if (session?.image) {
+      await client
+        .request({
+          method: "POST",
+          path: RUST_API_ROUTES.guestbookSyncAvatar,
+          body: {
+            authorId: session.authorId,
+            avatarUrl: session.image,
+          },
+        })
+        .catch(() => null);
+    }
     const entries = await client.request<GuestbookEntry[]>({
       method: "GET",
       path: RUST_API_ROUTES.guestbook,
     });
     const list = Array.isArray(entries) ? entries : [];
-    const safeEntries = list.map((entry) => ({
-      ...entry,
-      reactions: Array.isArray(entry.reactions) ? entry.reactions : [],
-      isOwner: Boolean(
+    const safeEntries = list.map((entry) => {
+      const isOwner = Boolean(
         session && entry.authorId && entry.authorId === session.authorId
-      ),
-      hasReacted: Boolean(
-        session &&
-        Array.isArray(entry.reactions) &&
-        entry.reactions.includes(session.authorId)
-      ),
-      reactionCount: Array.isArray(entry.reactions)
-        ? entry.reactions.length
-        : 0,
-      authorId: undefined,
-    }));
+      );
+      return {
+        ...entry,
+        images: Array.isArray(entry.images) ? entry.images : [],
+        authorAvatar:
+          isOwner && session?.image ? session.image : entry.authorAvatar,
+        reactions: Array.isArray(entry.reactions) ? entry.reactions : [],
+        isOwner,
+        hasReacted: Boolean(
+          session &&
+          Array.isArray(entry.reactions) &&
+          entry.reactions.includes(session.authorId)
+        ),
+        reactionCount: Array.isArray(entry.reactions)
+          ? entry.reactions.length
+          : 0,
+        authorId: undefined,
+      };
+    });
     return NextResponse.json({ data: safeEntries });
   } catch {
     return NextResponse.json({ data: [], offline: true });
@@ -76,6 +94,7 @@ export async function POST(request: Request) {
       handle: raw.handle ?? session.handle,
       website: raw.website ?? session.website,
       message: raw.message,
+      images: Array.isArray(raw.images) ? raw.images : [],
     });
     if (!parsed.success) {
       const first = parsed.error.issues[0];
@@ -117,6 +136,7 @@ export async function POST(request: Request) {
         handle: parsed.data.handle || null,
         website: parsed.data.website || null,
         message: parsed.data.message,
+        images: parsed.data.images,
         approved: true,
       },
     });

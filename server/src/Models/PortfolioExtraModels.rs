@@ -130,11 +130,15 @@ pub struct GuestbookEntryDoc {
     pub website: Option<String>,
     pub message: String,
     #[serde(default)]
+    pub images: Vec<String>,
+    #[serde(default)]
     pub reactions: Vec<String>,
     #[serde(default)]
     pub pinned: bool,
     #[serde(default = "default_true")]
     pub approved: bool,
+    #[serde(default)]
+    pub edited_by: Option<String>,
     #[serde(default = "Utc::now")]
     pub created_at: DateTime<Utc>,
     #[serde(default)]

@@ -123,9 +123,11 @@ export interface GuestbookEntry {
   handle?: string | null;
   website?: string | null;
   message: string;
+  images?: string[];
   reactions: string[];
   pinned?: boolean;
   approved: boolean;
+  editedBy?: "user" | "admin" | null;
   createdAt: string;
   updatedAt?: string | null;
 }

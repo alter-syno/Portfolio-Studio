@@ -47,6 +47,16 @@ impl CommunityValidator {
                 errs.push("website", "Website must start with https:// or http://");
             }
         }
+        if entry.images.len() > 5 {
+            errs.push("images", "You can attach up to 5 images per note");
+        }
+        for img in &entry.images {
+            let trimmed = img.trim();
+            if trimmed.is_empty() || !trimmed.starts_with("https://") || trimmed.len() > 500 {
+                errs.push("images", "Each image must be a valid HTTPS URL");
+                break;
+            }
+        }
         if errs.is_empty() {
             Ok(())
         } else {

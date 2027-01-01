@@ -2,26 +2,38 @@
 
 import type { FormEvent } from "react";
 import { PenLine } from "lucide-react";
+import {
+  GuestbookImagePicker,
+  type PendingGuestbookPhoto,
+} from "@/UI/Sections/GuestbookImagePicker";
 
 export function GuestbookFormCard({
   handle,
   website,
   message,
+  pendingPhotos,
   submitting,
   cooldown,
   onHandleChange,
   onWebsiteChange,
   onMessageChange,
+  onAddPhotos,
+  onRemovePhoto,
+  onPhotoError,
   onSubmit,
 }: {
   handle: string;
   website: string;
   message: string;
+  pendingPhotos: PendingGuestbookPhoto[];
   submitting: boolean;
   cooldown: number;
   onHandleChange: (v: string) => void;
   onWebsiteChange: (v: string) => void;
   onMessageChange: (v: string) => void;
+  onAddPhotos: (items: PendingGuestbookPhoto[]) => void;
+  onRemovePhoto: (id: string) => void;
+  onPhotoError: (msg: string) => void;
   onSubmit: (e: FormEvent) => void;
 }) {
   return (
@@ -92,6 +104,15 @@ export function GuestbookFormCard({
           className="w-full rounded-[2px] border border-rule bg-paper px-3 py-2 font-mono text-[0.8rem] leading-relaxed text-ink outline-none focus:border-ink"
         />
       </div>
+
+      <GuestbookImagePicker
+        existingUrls={[]}
+        pendingFiles={pendingPhotos}
+        onRemoveExisting={() => {}}
+        onAddPending={onAddPhotos}
+        onRemovePending={onRemovePhoto}
+        onError={onPhotoError}
+      />
 
       <button
         type="submit"
