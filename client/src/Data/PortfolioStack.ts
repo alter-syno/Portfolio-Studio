@@ -1,0 +1,58 @@
+export const PORTFOLIO_STACK = [
+  {
+    code: "01 / FRONTEND & MOTION",
+    title: "Client Application",
+    tone: "forest",
+    items: [
+      "Next.js 16 (App Router)",
+      "React 19",
+      "TypeScript 5.8",
+      "Tailwind CSS v4",
+      "Framer Motion (LazyMotion)",
+      "Lucide Icons",
+      "Bun Runtime",
+    ],
+  },
+  {
+    code: "02 / BACKEND API",
+    title: "Rust Server",
+    tone: "maroon",
+    items: [
+      "Rust (Axum 0.8)",
+      "Tokio Async Runtime",
+      "Tower HTTP (CORS & Limits)",
+      "Serde & BSON",
+      "Reqwest (rustls)",
+      "30s TTL Bundle Cache",
+    ],
+  },
+  {
+    code: "03 / DATA & AUTH",
+    title: "Storage & Identity",
+    tone: "navy",
+    items: [
+      "MongoDB (Indexed Collections)",
+      "Supabase PostgreSQL (RLS)",
+      "Prisma ORM 6",
+      "NextAuth.js v5 (Credentials + Google)",
+      "Zod 4 Validators",
+      "bcryptjs",
+    ],
+  },
+  {
+    code: "04 / SECURITY, DEPLOY & QA",
+    title: "Platform & Deployment",
+    tone: "brown",
+    items: [
+      "Vercel (Client Hosting)",
+      "Render + Docker (Rust Server)",
+      "GitHub Actions CI/CD",
+      "HMAC-SHA256 + Nonce API Guard",
+      "Sliding-Window Rate Limiter",
+      "Cloudinary Media Storage",
+      "Brevo Transactional Email",
+      "Faber MCP & Antigravity",
+      "Vitest & Playwright",
+    ],
+  },
+] as const;

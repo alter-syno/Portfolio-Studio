@@ -1,46 +1,54 @@
 import type { Metadata } from "next";
+import {
+  buildBreadcrumbJsonLd,
+  buildPageMetadata,
+  buildWebPageJsonLd,
+} from "@/Config/SeoHelpers";
 import { CornerSprig } from "@/UI/Decorations/BotanicalPlants";
 import { SpeakingOrbits } from "@/UI/Decorations/Orbits";
 import { TechStackList } from "@/UI/Sections/TechStackList";
 import { portfolioDataService } from "@/Services/PortfolioDataService";
 
-export const metadata: Metadata = {
-  title: "Tech Stack",
-  description:
-    "Languages, frameworks, databases, cloud platforms, developer tools, and AI workflows used by Jhon Ladines.",
-  alternates: { canonical: "/tech-stack" },
-  icons: {
-    icon: [{ url: "/icons/tech-stack.png?v=2", type: "image/png" }],
-    shortcut: ["/icons/tech-stack.png?v=2"],
-    apple: [{ url: "/icons/tech-stack.png?v=2", type: "image/png" }],
-  },
-  openGraph: {
-    title: "Tech Stack — Jhon Ladines",
-    description:
-      "Languages, frameworks, databases, cloud platforms, developer tools, and AI workflows.",
-    url: "/tech-stack",
-    images: [
-      {
-        url: "/og/tech-stack.png",
-        width: 1200,
-        height: 630,
-        alt: "Tech Stack — TypeScript, Python, MCP, and Cloud tools used by Jhon Ladines",
-      },
-    ],
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "Tech Stack — Jhon Ladines",
-    description:
-      "Languages, frameworks, databases, cloud platforms, developer tools, and AI workflows.",
-    images: ["/og/tech-stack.png"],
-  },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const { techStack, profile } = await portfolioDataService.getBundle();
+  const topTools = techStack.flatMap((g) => g.items).slice(0, 12);
+  const description = `Languages, frameworks, databases, cloud platforms, and AI tools used by ${profile.fullName}: ${topTools.slice(0, 6).join(", ")}, and more.`;
+
+  return buildPageMetadata({
+    title: "Tech Stack",
+    ogTitle: `Tech Stack — ${profile.fullName}`,
+    description,
+    path: "/tech-stack",
+    ogImage: "/og/tech-stack.png",
+    ogAlt: `Tech Stack — TypeScript, Python, Rust, MCP, and Cloud tools used by ${profile.fullName}`,
+    iconUrl: "/icons/tech-stack.png?v=2",
+    iconType: "image/png",
+    keywords: [...topTools, "Developer Tech Stack", "AI Engineering Stack"],
+  });
+}
 
 export default async function TechStackPage() {
-  const { techStack } = await portfolioDataService.getBundle();
+  const { techStack, profile } = await portfolioDataService.getBundle();
+  const breadcrumbJsonLd = buildBreadcrumbJsonLd([
+    { name: "Tech Stack", path: "/tech-stack" },
+  ]);
+  const pageJsonLd = buildWebPageJsonLd({
+    type: "CollectionPage",
+    name: `Tech Stack — ${profile.fullName}`,
+    description:
+      "Languages, frameworks, databases, cloud platforms, developer tools, and AI workflows.",
+    path: "/tech-stack",
+    ogImage: "/og/tech-stack.png",
+  });
+
   return (
     <div className="relative mx-auto w-full max-w-[var(--maxw)] px-[var(--gutter)] pt-5 pb-[60px]">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify([breadcrumbJsonLd, pageJsonLd]),
+        }}
+      />
       <SpeakingOrbits />
       <CornerSprig className="text-ink opacity-[0.09] [animation-delay:-3.2s] min-[861px]:-top-3 min-[861px]:-right-6 min-[861px]:w-[clamp(140px,16vw,220px)] min-[861px]:opacity-[0.11]" />
       <div className="relative z-[2] mt-[30px] mb-[30px] flex flex-col gap-2.5 min-[861px]:mt-[50px] min-[861px]:mb-10">

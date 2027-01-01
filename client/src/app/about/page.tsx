@@ -1,107 +1,59 @@
 import type { Metadata } from "next";
+import {
+  buildBreadcrumbJsonLd,
+  buildPageMetadata,
+  buildWebPageJsonLd,
+} from "@/Config/SeoHelpers";
 import { CornerSprig, PottedBotanical } from "@/UI/Decorations/BotanicalPlants";
 import { Reveal } from "@/UI/Decorations/Reveal";
 import { ParallaxImage } from "@/UI/Decorations/ParallaxImage";
+import { PORTFOLIO_STACK } from "@/Data/PortfolioStack";
 import { portfolioDataService } from "@/Services/PortfolioDataService";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const { profile } = await portfolioDataService.getBundle();
-  return {
+  const { profile, experiences } = await portfolioDataService.getBundle();
+  return buildPageMetadata({
     title: "About",
+    ogTitle: `About ${profile.fullName} — ${profile.role}`,
     description: profile.aboutShortBio,
-    alternates: { canonical: "/about" },
-    icons: {
-      icon: [{ url: "/icons/about.png?v=2", type: "image/png" }],
-      shortcut: ["/icons/about.png?v=2"],
-      apple: [{ url: "/icons/about.png?v=2", type: "image/png" }],
-    },
-    openGraph: {
-      title: `About — ${profile.fullName}`,
-      description: profile.aboutShortBio,
-      url: "/about",
-      images: [
-        {
-          url: "/og/about.png",
-          width: 1200,
-          height: 630,
-          alt: `About ${profile.fullName} — ${profile.role}`,
-        },
-      ],
-    },
-    twitter: {
-      card: "summary_large_image",
-      title: `About — ${profile.fullName}`,
-      description: profile.aboutShortBio,
-      images: ["/og/about.png"],
-    },
-  };
+    path: "/about",
+    ogImage: "/og/about.png",
+    ogAlt: `About ${profile.fullName} — ${profile.role}`,
+    iconUrl: "/icons/about.png?v=2",
+    iconType: "image/png",
+    type: "profile",
+    keywords: [
+      `About ${profile.fullName}`,
+      profile.role,
+      ...experiences.map((e) => e.company),
+      "Software Engineer Biography",
+      "Portfolio Tech Stack",
+    ],
+  });
 }
-
-const PORTFOLIO_STACK = [
-  {
-    code: "01 / FRONTEND & MOTION",
-    title: "Client Application",
-    tone: "forest",
-    items: [
-      "Next.js 16 (App Router)",
-      "React 19",
-      "TypeScript 5.8",
-      "Tailwind CSS v4",
-      "Framer Motion (LazyMotion)",
-      "Lucide Icons",
-      "Bun Runtime",
-    ],
-  },
-  {
-    code: "02 / BACKEND API",
-    title: "Rust Server",
-    tone: "maroon",
-    items: [
-      "Rust (Axum 0.8)",
-      "Tokio Async Runtime",
-      "Tower HTTP (CORS & Limits)",
-      "Serde & BSON",
-      "Reqwest (rustls)",
-      "30s TTL Bundle Cache",
-    ],
-  },
-  {
-    code: "03 / DATA & AUTH",
-    title: "Storage & Identity",
-    tone: "navy",
-    items: [
-      "MongoDB (Indexed Collections)",
-      "Supabase PostgreSQL (RLS)",
-      "Prisma ORM 6",
-      "NextAuth.js v5 (Credentials + Google)",
-      "Zod 4 Validators",
-      "bcryptjs",
-    ],
-  },
-  {
-    code: "04 / SECURITY, DEPLOY & QA",
-    title: "Platform & Deployment",
-    tone: "brown",
-    items: [
-      "Vercel (Client Hosting)",
-      "Render + Docker (Rust Server)",
-      "GitHub Actions CI/CD",
-      "HMAC-SHA256 + Nonce API Guard",
-      "Sliding-Window Rate Limiter",
-      "Cloudinary Media Storage",
-      "Brevo Transactional Email",
-      "Faber MCP & Antigravity",
-      "Vitest & Playwright",
-    ],
-  },
-] as const;
 
 export default async function AboutPage() {
   const { profile, experiences, education } =
     await portfolioDataService.getBundle();
+  const breadcrumbJsonLd = buildBreadcrumbJsonLd([
+    { name: "About", path: "/about" },
+  ]);
+  const pageJsonLd = buildWebPageJsonLd({
+    type: "ProfilePage",
+    name: `About ${profile.fullName}`,
+    description: profile.aboutShortBio,
+    path: "/about",
+    ogImage: "/og/about.png",
+  });
 
   return (
     <div className="relative mx-auto w-full max-w-[var(--maxw)] px-[var(--gutter)] pt-5 pb-[60px]">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify([breadcrumbJsonLd, pageJsonLd]),
+        }}
+      />
       <CornerSprig />
       <PottedBotanical className="[animation-delay:-4s] min-[861px]:-right-3 min-[861px]:bottom-2 min-[861px]:w-[clamp(105px,11vw,155px)] min-[861px]:opacity-[0.15]" />
       <div className="relative z-[2] mt-[30px] mb-[30px] flex flex-col gap-2.5 min-[861px]:mt-[50px] min-[861px]:mb-10">

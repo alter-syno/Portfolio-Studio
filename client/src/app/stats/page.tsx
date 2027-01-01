@@ -1,5 +1,10 @@
 import type { Metadata } from "next";
 import {
+  buildBreadcrumbJsonLd,
+  buildPageMetadata,
+  buildWebPageJsonLd,
+} from "@/Config/SeoHelpers";
+import {
   CornerSprig,
   HeroBotanicalBranch,
   PottedBotanical,
@@ -7,21 +12,47 @@ import {
 import { ContentCurves } from "@/UI/Decorations/Orbits";
 import { PublicStatsClient } from "@/UI/Sections/PublicStatsClient";
 
-export const metadata: Metadata = {
+const STATS_DESCRIPTION =
+  "A simple, open look at how people explore Jhon Ladines' portfolio—popular pages, visitor countries, and live GitHub coding activity without collecting personal details.";
+
+export const metadata: Metadata = buildPageMetadata({
   title: "Stats & Activity",
-  description:
-    "A simple, open look at how people explore Jhon Ladines' portfolio—popular pages, visitor countries, and recent GitHub coding activity.",
-  alternates: { canonical: "/stats" },
-  icons: {
-    icon: [{ url: "/icons/stats.svg?v=2", type: "image/svg+xml" }],
-    shortcut: ["/icons/stats.svg?v=2"],
-    apple: [{ url: "/icons/stats.svg?v=2", type: "image/svg+xml" }],
-  },
-};
+  ogTitle: "Site Stats & GitHub Activity — Jhon Ladines",
+  description: STATS_DESCRIPTION,
+  path: "/stats",
+  ogImage: "/og/stats.png",
+  ogAlt: "Site Stats & GitHub Activity — Jhon Ladines Portfolio",
+  iconUrl: "/icons/stats.svg?v=2",
+  iconType: "image/svg+xml",
+  keywords: [
+    "Portfolio Analytics",
+    "GitHub Contributions",
+    "Public Web Stats",
+    "Open Analytics",
+    "alter-syno GitHub",
+  ],
+});
 
 export default function PublicStatsPage() {
+  const breadcrumbJsonLd = buildBreadcrumbJsonLd([
+    { name: "Stats & Activity", path: "/stats" },
+  ]);
+  const pageJsonLd = buildWebPageJsonLd({
+    type: "WebPage",
+    name: "Stats & Activity — Jhon Ladines",
+    description: STATS_DESCRIPTION,
+    path: "/stats",
+    ogImage: "/og/stats.png",
+  });
+
   return (
     <div className="relative mx-auto w-full max-w-[var(--maxw)] px-[var(--gutter)] pt-5 pb-[60px]">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify([breadcrumbJsonLd, pageJsonLd]),
+        }}
+      />
       <ContentCurves />
       <HeroBotanicalBranch className="opacity-[0.1]" />
       <CornerSprig />

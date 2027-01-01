@@ -1,5 +1,10 @@
 import type { Metadata } from "next";
 import {
+  buildBreadcrumbJsonLd,
+  buildPageMetadata,
+  buildWebPageJsonLd,
+} from "@/Config/SeoHelpers";
+import {
   CornerSprig,
   HeroBotanicalBranch,
   PottedBotanical,
@@ -9,23 +14,52 @@ import { ContentCurves } from "@/UI/Decorations/Orbits";
 import { ContactForm } from "@/UI/Sections/ContactForm";
 import { portfolioDataService } from "@/Services/PortfolioDataService";
 
-export const metadata: Metadata = {
-  title: "Contact",
-  description:
-    "Get in touch with Jhon Ladines for freelance Agentic AI development, custom MCP servers, full-stack web apps, or open-source collaborations.",
-  alternates: { canonical: "/contact" },
-  icons: {
-    icon: [{ url: "/icons/contact.png?v=2", type: "image/png" }],
-    shortcut: ["/icons/contact.png?v=2"],
-    apple: [{ url: "/icons/contact.png?v=2", type: "image/png" }],
-  },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const { profile } = await portfolioDataService.getBundle();
+  const description =
+    profile.footerSubtext ||
+    "Get in touch with Jhon Ladines for freelance Agentic AI development, custom MCP servers, full-stack web apps, or open-source collaborations.";
+
+  return buildPageMetadata({
+    title: "Contact",
+    ogTitle: `Contact ${profile.fullName} — Let's Talk`,
+    description,
+    path: "/contact",
+    ogImage: "/og/contact.png",
+    ogAlt: `Contact ${profile.fullName} — Agentic AI & Full Stack Developer`,
+    iconUrl: "/icons/contact.png?v=2",
+    iconType: "image/png",
+    keywords: [
+      `Contact ${profile.fullName}`,
+      "Hire Agentic AI Developer",
+      "Custom MCP Server Freelancer",
+      "Full Stack Web Developer Inquiry",
+      profile.email,
+    ],
+  });
+}
 
 export default async function ContactPage() {
   const { profile } = await portfolioDataService.getBundle();
+  const breadcrumbJsonLd = buildBreadcrumbJsonLd([
+    { name: "Contact", path: "/contact" },
+  ]);
+  const pageJsonLd = buildWebPageJsonLd({
+    type: "ContactPage",
+    name: `Contact ${profile.fullName}`,
+    description: profile.footerSubtext,
+    path: "/contact",
+    ogImage: "/og/contact.png",
+  });
 
   return (
     <div className="relative mx-auto w-full max-w-[var(--maxw)] px-[var(--gutter)] pt-5 pb-[60px]">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify([breadcrumbJsonLd, pageJsonLd]),
+        }}
+      />
       <ContentCurves />
       <HeroBotanicalBranch className="opacity-[0.1]" />
       <CornerSprig />

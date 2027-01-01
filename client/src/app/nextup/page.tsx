@@ -1,48 +1,58 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import {
+  buildBreadcrumbJsonLd,
+  buildPageMetadata,
+  buildWebPageJsonLd,
+} from "@/Config/SeoHelpers";
 import { CornerSprig } from "@/UI/Decorations/BotanicalPlants";
 import { GoLogo, RustLogo } from "@/UI/Decorations/LangLogos";
 import { Reveal } from "@/UI/Decorations/Reveal";
 import { portfolioDataService } from "@/Services/PortfolioDataService";
 
-export const metadata: Metadata = {
+const NEXTUP_DESCRIPTION =
+  "January 2027 learning track: studying Go and Rust for systems programming, concurrency, and compiled backend tooling.";
+
+export const metadata: Metadata = buildPageMetadata({
   title: "Next Up — Rust & Go",
-  description:
-    "January 2027 learning track: studying Go and Rust for systems programming, concurrency, and compiled backend tooling.",
-  alternates: { canonical: "/nextup" },
-  icons: {
-    icon: [{ url: "/icons/nextup.png?v=2", type: "image/png" }],
-    shortcut: ["/icons/nextup.png?v=2"],
-    apple: [{ url: "/icons/nextup.png?v=2", type: "image/png" }],
-  },
-  openGraph: {
-    title: "Next Up — Rust & Go | Jhon Ladines",
-    description:
-      "January 2027 learning track: studying Go and Rust for systems programming, concurrency, and compiled backend tooling.",
-    url: "/nextup",
-    images: [
-      {
-        url: "/og/nextup.png",
-        width: 1200,
-        height: 630,
-        alt: "Next Up — Rust & Go Systems Programming Learning Track by Jhon Ladines",
-      },
-    ],
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "Next Up — Rust & Go | Jhon Ladines",
-    description:
-      "January 2027 learning track: studying Go and Rust for systems programming, concurrency, and compiled backend tooling.",
-    images: ["/og/nextup.png"],
-  },
-};
+  ogTitle: "Next Up — Rust & Go | Jhon Ladines",
+  description: NEXTUP_DESCRIPTION,
+  path: "/nextup",
+  ogImage: "/og/nextup.png?v=2",
+  ogAlt:
+    "Next Up — Rust & Go Systems Programming Learning Track by Jhon Ladines",
+  iconUrl: "/icons/nextup.png?v=2",
+  iconType: "image/png",
+  keywords: [
+    "Rust Learning Roadmap",
+    "Go Systems Programming",
+    "Rust vs Go",
+    "Backend Concurrency",
+    "Axum Rust",
+  ],
+});
 
 export default async function NextUpPage() {
   const { studyTracks, comparisonRows } =
     await portfolioDataService.getBundle();
+  const breadcrumbJsonLd = buildBreadcrumbJsonLd([
+    { name: "Next Up — Rust & Go", path: "/nextup" },
+  ]);
+  const pageJsonLd = buildWebPageJsonLd({
+    type: "WebPage",
+    name: "Next Up — Rust & Go",
+    description: NEXTUP_DESCRIPTION,
+    path: "/nextup",
+    ogImage: "/og/nextup.png?v=2",
+  });
   return (
     <div className="relative mx-auto w-full max-w-[var(--maxw)] px-[var(--gutter)] pt-5 pb-[60px]">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify([breadcrumbJsonLd, pageJsonLd]),
+        }}
+      />
       <CornerSprig />
       <div className="relative z-[2] mt-[30px] mb-[30px] flex flex-col gap-2.5 min-[861px]:mt-[50px] min-[861px]:mb-10">
         <span className="font-mono text-[0.7rem] uppercase tracking-[0.08em] text-ink-muted">

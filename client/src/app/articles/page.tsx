@@ -1,49 +1,65 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import {
+  buildBreadcrumbJsonLd,
+  buildPageMetadata,
+  buildWebPageJsonLd,
+} from "@/Config/SeoHelpers";
+import {
   CornerSprig,
   HeroBotanicalBranch,
 } from "@/UI/Decorations/BotanicalPlants";
 import { ContentCurves } from "@/UI/Decorations/Orbits";
 import { portfolioDataService } from "@/Services/PortfolioDataService";
 
-export const metadata: Metadata = {
-  title: "Articles — Agentic AI Coding",
-  description:
-    "Practical guides on Agentic AI coding, building MCP servers, reusable skills, MD planning, and safe database integrations.",
-  alternates: { canonical: "/articles" },
-  icons: {
-    icon: [{ url: "/icons/articles.png?v=2", type: "image/png" }],
-    shortcut: ["/icons/articles.png?v=2"],
-    apple: [{ url: "/icons/articles.png?v=2", type: "image/png" }],
-  },
-  openGraph: {
-    title: "Articles — Agentic AI Coding | Jhon Ladines",
-    description:
-      "Practical guides on Agentic AI coding, building MCP servers, reusable skills, and MD planning.",
-    url: "/articles",
-    images: [
-      {
-        url: "/og/articles.png",
-        width: 1200,
-        height: 630,
-        alt: "Articles & Notes — Agentic AI Coding & MCP Guides by Jhon Ladines",
-      },
+export async function generateMetadata(): Promise<Metadata> {
+  const { articles, profile } = await portfolioDataService.getBundle();
+  const tags = Array.from(new Set(articles.flatMap((a) => a.tags))).slice(0, 8);
+  const description = `Practical guides on Agentic AI coding, building MCP servers, reusable skills, MD planning, and safe database integrations by ${profile.fullName}.`;
+
+  return buildPageMetadata({
+    title: "Articles — Agentic AI Coding",
+    ogTitle: `Articles — Agentic AI Coding | ${profile.fullName}`,
+    description,
+    path: "/articles",
+    ogImage: "/og/articles.png",
+    ogAlt: `Articles & Notes — Agentic AI Coding & MCP Guides by ${profile.fullName}`,
+    iconUrl: "/icons/articles.png?v=2",
+    iconType: "image/png",
+    keywords: [
+      ...tags,
+      "Agentic AI Coding Guides",
+      "MCP Server Tutorial",
+      "Spec-Driven Coding",
     ],
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "Articles — Agentic AI Coding | Jhon Ladines",
-    description:
-      "Practical guides on Agentic AI coding, building MCP servers, reusable skills, and MD planning.",
-    images: ["/og/articles.png"],
-  },
-};
+  });
+}
 
 export default async function ArticlesPage() {
-  const { articles } = await portfolioDataService.getBundle();
+  const { articles, profile } = await portfolioDataService.getBundle();
+  const breadcrumbJsonLd = buildBreadcrumbJsonLd([
+    { name: "Articles", path: "/articles" },
+  ]);
+  const pageJsonLd = buildWebPageJsonLd({
+    type: "Blog",
+    name: `Articles — ${profile.fullName}`,
+    description:
+      "Practical guides on Agentic AI coding, MCP servers, reusable skills, and safe database integrations.",
+    path: "/articles",
+    ogImage: "/og/articles.png",
+    items: articles.map((a) => ({
+      name: a.title,
+      url: `/articles/${a.slug}`,
+    })),
+  });
   return (
     <div className="relative mx-auto w-full max-w-[var(--maxw)] px-[var(--gutter)] pt-5 pb-[60px]">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify([breadcrumbJsonLd, pageJsonLd]),
+        }}
+      />
       <ContentCurves />
       <CornerSprig />
       <HeroBotanicalBranch className="top-auto bottom-3 -left-[18px] w-[95px] min-[861px]:bottom-6 min-[861px]:-left-8 min-[861px]:w-[clamp(120px,13vw,180px)] min-[861px]:opacity-[0.12]" />

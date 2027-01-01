@@ -8,6 +8,9 @@ All notable changes to **Portfolio-Studio** (`https://www.jhonladines.top`) are 
 - **Next.js 16.5.3 Upgrade:** Upgraded `client` from Next.js `15.5.31` to latest **Next.js `16.5.3`**, verified with `tsc --noEmit` and full Vitest suite, and updated version details across `README.md`, `about/page.tsx`, and GitHub repository metadata.
 
 ### Added
+- **Bespoke Nano Banana OG Cards & Site-Wide Structured SEO (`Config/SeoHelpers.ts`):**
+  - Generated custom `1200×630` anti-slop archival editorial Open Graph preview images for `/stats` (`/og/stats.png`), `/contact` (`/og/contact.png`), and refreshed `/nextup` (`/og/nextup.png?v=2`).
+  - Added centralized `buildPageMetadata`, `BreadcrumbList`, and `schema.org` page JSON-LD (`ProfilePage`, `CollectionPage`, `ContactPage`, `Blog`, `WebPage`, `ItemList`) backed by live MongoDB data across all public routes.
 - **Reusable Editorial `<Tooltip>` Component (`UI/Common/Tooltip.tsx`):** Added custom styled tooltips with keyboard focus and edge-aware alignment across the GitHub contribution grid, traffic chart buckets, and footer social links.
 - **Footer Top Gradient Fade:** Added a smooth top fade blending the mountain ridge artwork into the dark solid footer bar in `Footer.tsx`.
 - **Full Country Name Resolution (`CountryFormatter.ts`):** Converted ISO-2 country codes (`PH` → `Philippines`, `US` → `United States`, etc.) in both public `/stats` Visitor Countries and Admin Studio Locations, backed by unit tests.
