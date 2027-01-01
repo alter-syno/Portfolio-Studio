@@ -92,12 +92,15 @@ export default async function AboutPage() {
 
           <div className="mt-2.5">
             <a
-              href={profile.cvUrl}
-              target="_blank"
-              rel="noopener noreferrer"
+              href={
+                profile.cvUrl && !profile.cvUrl.includes("cv-placeholder")
+                  ? profile.cvUrl
+                  : "/Jhon-Ladines-CV.pdf"
+              }
+              download="Jhon-Ladines-CV.pdf"
               className="inline-flex items-center gap-1.5 font-mono text-[0.92rem] font-medium text-ink underline decoration-1 underline-offset-[6px] transition-all duration-300 ease-[var(--ease)] hover:text-accent hover:underline-offset-[9px]"
             >
-              Download CV →
+              Download CV ↓
             </a>
           </div>
         </div>

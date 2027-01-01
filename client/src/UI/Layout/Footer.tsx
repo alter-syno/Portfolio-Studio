@@ -11,8 +11,9 @@ function getFooterMeta(pathname: string) {
   if (pathname.startsWith("/about")) {
     return {
       text: "Bio / Experience / Education · ",
-      linkLabel: "Download CV ↗",
+      linkLabel: "Download CV ↓",
       linkHref: SITE_PROFILE.cvUrl,
+      downloadName: "Jhon-Ladines-CV.pdf",
     };
   }
   if (pathname.startsWith("/nextup")) {
@@ -226,8 +227,11 @@ export function Footer() {
             {meta.linkLabel && meta.linkHref ? (
               <a
                 href={meta.linkHref}
-                target="_blank"
-                rel="noopener noreferrer"
+                download={
+                  "downloadName" in meta ? meta.downloadName : undefined
+                }
+                target={"downloadName" in meta ? undefined : "_blank"}
+                rel={"downloadName" in meta ? undefined : "noopener noreferrer"}
                 className="underline decoration-1 underline-offset-[3px] hover:text-paper"
               >
                 {meta.linkLabel}
