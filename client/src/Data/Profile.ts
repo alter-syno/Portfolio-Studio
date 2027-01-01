@@ -8,7 +8,7 @@ export const SITE_PROFILE = {
   email: "contact@jhonladines.top",
   githubUrl: "https://github.com/alter-syno",
   blogUrl: "/articles",
-  cvUrl: "/cv-placeholder.pdf",
+  cvUrl: "/Jhon-Ladines-CV.pdf",
   heroBio:
     "Hello there! I am a freelance Agentic AI Developer building integrated AI utilities like MCP servers and full-stack web apps for private companies. I care about practical open source tools and I love learning, tinkering, and experimenting. Follow along below on socials! :)",
   aboutShortBio:

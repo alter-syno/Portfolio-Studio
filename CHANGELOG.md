@@ -8,6 +8,7 @@ All notable changes to **Portfolio-Studio** (`https://www.jhonladines.top`) are 
 - **Next.js 16.5.3 Upgrade:** Upgraded `client` from Next.js `15.5.31` to latest **Next.js `16.5.3`**, verified with `tsc --noEmit` and full Vitest suite, and updated version details across `README.md`, `about/page.tsx`, and GitHub repository metadata.
 
 ### Added
+- **ATS-Friendly 1-Page CV (`public/Jhon-Ladines-CV.pdf`):** Generated a crisp, single-column, selectable-text ATS-friendly CV PDF grounded strictly in verified portfolio experience, projects, skills, and education, and wired it across `Profile.ts`, `PortfolioSeedData.json`, and live MongoDB `profile.cvUrl`.
 - **Bespoke Nano Banana OG Cards & Site-Wide Structured SEO (`Config/SeoHelpers.ts`):**
   - Generated custom `1200×630` anti-slop archival editorial Open Graph preview images for `/stats` (`/og/stats.png`), `/contact` (`/og/contact.png`), and refreshed `/nextup` (`/og/nextup.png?v=2`).
   - Added centralized `buildPageMetadata`, `BreadcrumbList`, and `schema.org` page JSON-LD (`ProfilePage`, `CollectionPage`, `ContactPage`, `Blog`, `WebPage`, `ItemList`) backed by live MongoDB data across all public routes.
