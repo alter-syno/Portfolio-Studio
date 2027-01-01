@@ -76,7 +76,8 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         if (!user.email) return false;
         const authorId = `google:${account.providerAccountId}`;
         try {
-          const admin = await adminAuthService.authenticateGoogleAdmin({
+          const admin = await adminAuthService.authenticateOAuthAdmin({
+            provider: "google",
             email: user.email,
             providerAccountId: account.providerAccountId,
             image: user.image,
@@ -110,6 +111,32 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       if (account?.provider === "github") {
         const gh = profile as { login?: string; html_url?: string } | undefined;
         const authorId = `github:${account.providerAccountId}`;
+        if (user.email) {
+          try {
+            const admin = await adminAuthService.authenticateOAuthAdmin({
+              provider: "github",
+              email: user.email,
+              providerAccountId: account.providerAccountId,
+              image: user.image,
+              accessToken: account.access_token,
+              refreshToken: account.refresh_token,
+              expiresAt: account.expires_at,
+            });
+            if (admin) {
+              u.id = admin.id;
+              u.username = admin.username;
+              u.website = gh?.html_url ?? "";
+              u.role = admin.role;
+              u.permissions = admin.permissions;
+              u.image = admin.profilePhoto ?? user.image ?? null;
+              u.isAdmin = true;
+              u.authorId = authorId;
+              u.provider = "github";
+              return true;
+            }
+          } catch {}
+        }
+
         u.id = authorId;
         u.username = gh?.login ? `@${gh.login}` : "";
         u.website = gh?.html_url ?? "";

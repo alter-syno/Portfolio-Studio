@@ -44,7 +44,8 @@ export class AdminAuthService {
     return mapAuthenticatedAdmin(admin);
   }
 
-  public async authenticateGoogleAdmin(params: {
+  public async authenticateOAuthAdmin(params: {
+    provider: "google" | "github";
     email: string;
     providerAccountId: string;
     image?: string | null;
@@ -63,7 +64,7 @@ export class AdminAuthService {
     await prisma.account.upsert({
       where: {
         provider_providerAccountId: {
-          provider: "google",
+          provider: params.provider,
           providerAccountId: params.providerAccountId,
         },
       },
@@ -75,7 +76,7 @@ export class AdminAuthService {
       create: {
         adminUserId: admin.id,
         type: "oauth",
-        provider: "google",
+        provider: params.provider,
         providerAccountId: params.providerAccountId,
         accessToken: params.accessToken,
         refreshToken: params.refreshToken,
