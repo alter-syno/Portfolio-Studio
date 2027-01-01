@@ -65,9 +65,10 @@ export function GuestbookClient({
 
   useEffect(() => {
     if (cooldown <= 0) return;
-    const id = window.setInterval(() => {
-      setCooldown((prev) => (prev <= 1 ? 0 : prev - 1));
-    }, 1000);
+    const id = window.setInterval(
+      () => setCooldown((prev) => (prev <= 1 ? 0 : prev - 1)),
+      1000
+    );
     return () => window.clearInterval(id);
   }, [cooldown]);
 
@@ -82,10 +83,7 @@ export function GuestbookClient({
       message,
     });
     if (!parsed.success) {
-      pushToast(
-        "error",
-        parsed.error.issues[0]?.message || "Please check your note."
-      );
+      pushToast("error", parsed.error.issues[0]?.message || "Check your note.");
       return;
     }
 
@@ -125,7 +123,7 @@ export function GuestbookClient({
     if (!parsed.success) {
       pushToast(
         "error",
-        parsed.error.issues[0]?.message || "Please check your edited note."
+        parsed.error.issues[0]?.message || "Check your edited note."
       );
       return;
     }
@@ -178,11 +176,6 @@ export function GuestbookClient({
     } finally {
       setDialogBusy(false);
     }
-  }
-
-  async function confirmSignOut() {
-    setDialogBusy(true);
-    await signOut({ callbackUrl: "/guestbook" });
   }
 
   async function handleToggleReaction(id: string) {
@@ -294,7 +287,10 @@ export function GuestbookClient({
         onCancelEdit={() => setPendingEdit(null)}
         onConfirmDelete={() => void confirmDelete()}
         onCancelDelete={() => setDeletingTarget(null)}
-        onConfirmSignOut={() => void confirmSignOut()}
+        onConfirmSignOut={() => {
+          setDialogBusy(true);
+          void signOut({ callbackUrl: "/guestbook" });
+        }}
         onCancelSignOut={() => setSignOutConfirmOpen(false)}
       />
     </div>
