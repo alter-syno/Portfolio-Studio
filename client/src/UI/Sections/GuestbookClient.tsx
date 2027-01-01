@@ -22,8 +22,9 @@ import {
 } from "@/UI/Sections/GuestbookFeed";
 import type { PendingGuestbookPhoto } from "@/UI/Sections/GuestbookImagePicker";
 import { GuestbookWallHeader } from "@/UI/Sections/GuestbookWallHeader";
+import { useGuestbookProfile } from "@/UI/Sections/useGuestbookProfile";
 
-const NOTES_PER_PAGE = 6;
+const NOTES_PER_PAGE = 4;
 
 export function GuestbookClient({
   initialUser,
@@ -37,8 +38,6 @@ export function GuestbookClient({
   const [loading, setLoading] = useState(true);
   const [page, setPage] = useState(1);
   const [overlayOpen, setOverlayOpen] = useState(false);
-  const [handle, setHandle] = useState(initialUser?.handle ?? "");
-  const [website, setWebsite] = useState(initialUser?.website ?? "");
   const [message, setMessage] = useState("");
   const [pendingPhotos, setPendingPhotos] = useState<PendingGuestbookPhoto[]>(
     []
@@ -66,6 +65,12 @@ export function GuestbookClient({
     }
   }, []);
 
+  const profile = useGuestbookProfile({
+    initialUser,
+    onSaved: loadEntries,
+    pushToast,
+  });
+
   useEffect(() => {
     void loadEntries();
   }, [loadEntries]);
@@ -79,14 +84,13 @@ export function GuestbookClient({
     return () => window.clearInterval(id);
   }, [cooldown]);
 
-  async function handleSubmit(e: FormEvent) {
+  async function handleSubmitNote(e: FormEvent) {
     e.preventDefault();
     if (!initialUser || cooldown > 0 || submitting) return;
-
     const checked = validateGuestbookDraft({
       name: initialUser.name,
-      handle,
-      website,
+      handle: profile.username ? `@${profile.username}` : "",
+      website: profile.website,
       message,
       images: [],
     });
@@ -94,7 +98,6 @@ export function GuestbookClient({
       pushToast("error", checked.error);
       return;
     }
-
     setSubmitting(true);
     try {
       const { ok, status, json } = await submitGuestbookWithPhotos(
@@ -209,7 +212,11 @@ export function GuestbookClient({
   }
 
   const anyModalOpen = Boolean(
-    pendingEdit || deletingTarget || signOutConfirmOpen || lightbox
+    pendingEdit ||
+    deletingTarget ||
+    profile.pendingSettings ||
+    signOutConfirmOpen ||
+    lightbox
   );
 
   function removePendingPhoto(id: string) {
@@ -226,9 +233,11 @@ export function GuestbookClient({
         loading={loading}
         count={entries.length}
         signedIn={Boolean(initialUser)}
-        onOpenComposer={() => setOverlayOpen(true)}
+        onOpenComposer={() => {
+          profile.setSettingsOpen(false);
+          setOverlayOpen(true);
+        }}
       />
-
       <GuestbookFeed
         entries={entries}
         loading={loading}
@@ -242,46 +251,50 @@ export function GuestbookClient({
         onOpenLightbox={(images, index) => setLightbox({ images, index })}
         onPhotoError={(msg) => pushToast("error", msg)}
       />
-
       <GuestbookComposerOverlay
         open={overlayOpen}
         closeOnEscape={!anyModalOpen}
         user={initialUser}
         githubEnabled={githubEnabled}
-        handle={handle}
-        website={website}
+        username={profile.username}
+        website={profile.website}
+        settingsOpen={profile.settingsOpen}
+        savingSettings={profile.savingSettings}
         message={message}
         pendingPhotos={pendingPhotos}
         submitting={submitting}
         cooldown={cooldown}
         onToggle={() => setOverlayOpen((prev) => !prev)}
         onClose={() => setOverlayOpen(false)}
+        onToggleSettings={() => profile.setSettingsOpen((prev) => !prev)}
         onRequestSignOut={() => setSignOutConfirmOpen(true)}
-        onHandleChange={setHandle}
-        onWebsiteChange={setWebsite}
+        onUsernameChange={profile.setUsername}
+        onWebsiteChange={profile.setWebsite}
         onMessageChange={setMessage}
         onAddPhotos={(items) => setPendingPhotos((prev) => [...prev, ...items])}
         onRemovePhoto={removePendingPhoto}
         onPhotoError={(msg) => pushToast("error", msg)}
-        onSubmit={(e) => void handleSubmit(e)}
+        onSubmitNote={(e) => void handleSubmitNote(e)}
+        onSubmitSettings={profile.requestSaveSettings}
       />
-
       <ImageLightboxModal
         open={Boolean(lightbox)}
         images={lightbox?.images ?? []}
         initialIndex={lightbox?.index ?? 0}
         onClose={() => setLightbox(null)}
       />
-
       <GuestbookConfirmDialogs
         editOpen={Boolean(pendingEdit)}
         deleteOpen={Boolean(deletingTarget)}
+        settingsOpen={Boolean(profile.pendingSettings)}
         signOutOpen={signOutConfirmOpen}
-        busy={dialogBusy}
+        busy={dialogBusy || profile.savingSettings}
         onConfirmEdit={() => void confirmSaveEdit()}
         onCancelEdit={() => setPendingEdit(null)}
         onConfirmDelete={() => void confirmDelete()}
         onCancelDelete={() => setDeletingTarget(null)}
+        onConfirmSettings={() => void profile.confirmSaveSettings()}
+        onCancelSettings={() => profile.setPendingSettings(null)}
         onConfirmSignOut={() => {
           setDialogBusy(true);
           void signOut({ callbackUrl: "/guestbook" });

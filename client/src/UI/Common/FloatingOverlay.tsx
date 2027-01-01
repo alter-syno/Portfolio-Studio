@@ -45,7 +45,7 @@ export function FloatingOverlay({
         <div
           aria-hidden="true"
           onClick={onClose}
-          className="fixed inset-0 z-[38] bg-ink/20 backdrop-blur-[1px] sm:bg-transparent sm:backdrop-blur-none"
+          className="fixed inset-0 z-[38] bg-ink/45 backdrop-blur-[2px] sm:bg-transparent sm:backdrop-blur-none"
         />
       ) : null}
 
@@ -53,7 +53,7 @@ export function FloatingOverlay({
         <div
           role="dialog"
           aria-label={triggerLabel}
-          className={`modal-panel-enter fixed right-4 bottom-20 z-[39] max-h-[min(78vh,640px)] w-[min(410px,calc(100vw-2rem))] overflow-y-auto rounded-[2px] border border-ink bg-paper-card shadow-[6px_8px_0_var(--ink)] sm:right-6 sm:bottom-24 ${panelClassName}`}
+          className={`modal-panel-enter fixed right-4 bottom-20 z-[39] max-h-[min(78vh,640px)] w-[min(410px,calc(100vw-2rem))] overflow-y-auto rounded-[2px] border border-ink bg-paper shadow-[6px_8px_0_var(--ink)] sm:right-6 sm:bottom-24 ${panelClassName}`}
         >
           {children}
         </div>

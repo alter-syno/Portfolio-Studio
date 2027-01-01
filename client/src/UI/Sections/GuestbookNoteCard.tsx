@@ -56,8 +56,6 @@ export function GuestbookNoteCard({
 }) {
   const [editing, setEditing] = useState(false);
   const [editMessage, setEditMessage] = useState(entry.message);
-  const [editHandle, setEditHandle] = useState(entry.handle ?? "");
-  const [editWebsite, setEditWebsite] = useState(entry.website ?? "");
   const [editImages, setEditImages] = useState<string[]>(entry.images ?? []);
   const [pendingPhotos, setPendingPhotos] = useState<PendingGuestbookPhoto[]>(
     []
@@ -68,8 +66,6 @@ export function GuestbookNoteCard({
 
   function startEdit() {
     setEditMessage(entry.message);
-    setEditHandle(entry.handle ?? "");
-    setEditWebsite(entry.website ?? "");
     setEditImages(entry.images ?? []);
     setPendingPhotos([]);
     setEditing(true);
@@ -106,20 +102,6 @@ export function GuestbookNoteCard({
               onChange={(e) => setEditMessage(e.target.value)}
               className="w-full rounded-[2px] border border-ink bg-paper px-3 py-2 font-mono text-[0.8rem] text-ink outline-none"
             />
-            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-              <input
-                value={editHandle}
-                onChange={(e) => setEditHandle(e.target.value)}
-                placeholder="@handle (optional)"
-                className="w-full rounded-[2px] border border-rule bg-paper px-2.5 py-1.5 font-mono text-[0.74rem] text-ink outline-none focus:border-ink"
-              />
-              <input
-                value={editWebsite}
-                onChange={(e) => setEditWebsite(e.target.value)}
-                placeholder="https:// (optional)"
-                className="w-full rounded-[2px] border border-rule bg-paper px-2.5 py-1.5 font-mono text-[0.74rem] text-ink outline-none focus:border-ink"
-              />
-            </div>
             <GuestbookImagePicker
               existingUrls={editImages}
               pendingFiles={pendingPhotos}
@@ -153,8 +135,8 @@ export function GuestbookNoteCard({
                   onRequestSaveEdit({
                     id: entry.id,
                     name: entry.name,
-                    handle: editHandle,
-                    website: editWebsite,
+                    handle: entry.handle ?? "",
+                    website: entry.website ?? "",
                     message: editMessage,
                     existingImages: editImages,
                     pendingFiles: pendingPhotos.map((p) => p.file),

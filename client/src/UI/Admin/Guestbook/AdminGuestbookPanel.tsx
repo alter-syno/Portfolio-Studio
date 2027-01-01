@@ -1,11 +1,11 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { ChevronLeft, ChevronRight } from "lucide-react";
 import { GuestbookAdminSchema } from "@/Validators/CommunityValidator";
 import type { GuestbookEntry } from "@/Types/Portfolio";
 import { ConfirmDialog } from "@/UI/Common/ConfirmDialog";
 import { ImageLightboxModal } from "@/UI/Common/ImageLightboxModal";
+import { PaginationBar } from "@/UI/Common/PaginationBar";
 import { useToast } from "@/UI/Common/ToastProvider";
 import { GuestbookFeedSkeleton } from "@/UI/Skeletons/CommunitySkeletons";
 import { uploadGuestbookImages } from "@/UI/Sections/GuestbookApi";
@@ -23,7 +23,7 @@ import {
   type GuestbookFilterMode,
 } from "@/UI/Admin/Guestbook/AdminGuestbookToolbar";
 
-const PAGE_SIZE = 6;
+const PAGE_SIZE = 4;
 
 export function AdminGuestbookPanel({
   canUpdate,
@@ -239,31 +239,11 @@ export function AdminGuestbookPanel({
         </div>
       )}
 
-      {totalPages > 1 ? (
-        <div className="flex items-center justify-between border-t border-rule pt-4 font-mono text-[0.74rem] text-ink-muted">
-          <button
-            type="button"
-            onClick={() => setPage((p) => Math.max(1, p - 1))}
-            disabled={safePage <= 1}
-            className="inline-flex cursor-pointer items-center gap-1 rounded-[2px] border border-rule bg-paper px-3 py-1.5 text-ink hover:border-ink disabled:cursor-not-allowed disabled:opacity-40"
-          >
-            <ChevronLeft className="h-3.5 w-3.5" />
-            <span>Prev</span>
-          </button>
-          <span>
-            Page {safePage} of {totalPages}
-          </span>
-          <button
-            type="button"
-            onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-            disabled={safePage >= totalPages}
-            className="inline-flex cursor-pointer items-center gap-1 rounded-[2px] border border-rule bg-paper px-3 py-1.5 text-ink hover:border-ink disabled:cursor-not-allowed disabled:opacity-40"
-          >
-            <span>Next</span>
-            <ChevronRight className="h-3.5 w-3.5" />
-          </button>
-        </div>
-      ) : null}
+      <PaginationBar
+        page={safePage}
+        totalPages={totalPages}
+        onPageChange={setPage}
+      />
 
       <ImageLightboxModal
         open={Boolean(lightbox)}

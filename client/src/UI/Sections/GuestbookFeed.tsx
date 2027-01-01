@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { PaginationBar } from "@/UI/Common/PaginationBar";
 import { GuestbookFeedSkeleton } from "@/UI/Skeletons/CommunitySkeletons";
 import { GuestbookNoteCard } from "@/UI/Sections/GuestbookNoteCard";
 import type { GuestbookEntry } from "@/Types/Portfolio";
@@ -87,31 +87,11 @@ export function GuestbookFeed({
         ))}
       </div>
 
-      {totalPages > 1 ? (
-        <div className="flex items-center justify-between border-t border-rule pt-4 font-mono text-[0.74rem] text-ink-muted">
-          <button
-            type="button"
-            onClick={() => onPageChange(Math.max(1, safePage - 1))}
-            disabled={safePage <= 1}
-            className="inline-flex cursor-pointer items-center gap-1 rounded-[2px] border border-rule bg-paper px-3 py-1.5 text-ink hover:border-ink disabled:cursor-not-allowed disabled:opacity-40"
-          >
-            <ChevronLeft className="h-3.5 w-3.5" />
-            <span>Prev</span>
-          </button>
-          <span>
-            Page {safePage} of {totalPages}
-          </span>
-          <button
-            type="button"
-            onClick={() => onPageChange(Math.min(totalPages, safePage + 1))}
-            disabled={safePage >= totalPages}
-            className="inline-flex cursor-pointer items-center gap-1 rounded-[2px] border border-rule bg-paper px-3 py-1.5 text-ink hover:border-ink disabled:cursor-not-allowed disabled:opacity-40"
-          >
-            <span>Next</span>
-            <ChevronRight className="h-3.5 w-3.5" />
-          </button>
-        </div>
-      ) : null}
+      <PaginationBar
+        page={safePage}
+        totalPages={totalPages}
+        onPageChange={onPageChange}
+      />
     </div>
   );
 }

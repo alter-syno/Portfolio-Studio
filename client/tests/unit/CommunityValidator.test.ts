@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   GuestbookAdminSchema,
+  GuestbookProfileSettingsSchema,
   GuestbookSubmissionSchema,
   ServiceOfferingSchema,
 } from "@/Validators/CommunityValidator";
@@ -70,5 +71,22 @@ describe("CommunityValidator", () => {
       images: ["http://example.com/photo.jpg"],
     });
     expect(insecure.success).toBe(false);
+  });
+
+  it("enforces required unique username format in guestbook profile settings", () => {
+    const empty = GuestbookProfileSettingsSchema.safeParse({
+      username: "",
+      website: "",
+    });
+    expect(empty.success).toBe(false);
+
+    const valid = GuestbookProfileSettingsSchema.safeParse({
+      username: "@jhon.ladines",
+      website: "https://www.jhonladines.top",
+    });
+    expect(valid.success).toBe(true);
+    if (valid.success) {
+      expect(valid.data.username).toBe("jhon.ladines");
+    }
   });
 });

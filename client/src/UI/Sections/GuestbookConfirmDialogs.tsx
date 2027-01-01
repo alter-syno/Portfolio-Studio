@@ -6,6 +6,7 @@ export function GuestbookConfirmDialogs({
   editOpen,
   deleteOpen,
   signOutOpen,
+  settingsOpen,
   busy,
   onConfirmEdit,
   onCancelEdit,
@@ -13,10 +14,13 @@ export function GuestbookConfirmDialogs({
   onCancelDelete,
   onConfirmSignOut,
   onCancelSignOut,
+  onConfirmSettings,
+  onCancelSettings,
 }: {
   editOpen: boolean;
   deleteOpen: boolean;
   signOutOpen: boolean;
+  settingsOpen: boolean;
   busy: boolean;
   onConfirmEdit: () => void;
   onCancelEdit: () => void;
@@ -24,6 +28,8 @@ export function GuestbookConfirmDialogs({
   onCancelDelete: () => void;
   onConfirmSignOut: () => void;
   onCancelSignOut: () => void;
+  onConfirmSettings: () => void;
+  onCancelSettings: () => void;
 }) {
   return (
     <>
@@ -46,6 +52,16 @@ export function GuestbookConfirmDialogs({
         busy={busy}
         onConfirm={onConfirmDelete}
         onCancel={onCancelDelete}
+      />
+
+      <ConfirmDialog
+        open={settingsOpen}
+        title="Update your guestbook profile?"
+        description="Your unique username and optional website will update across all your guestbook notes."
+        confirmLabel="Yes, save settings"
+        busy={busy}
+        onConfirm={onConfirmSettings}
+        onCancel={onCancelSettings}
       />
 
       <ConfirmDialog

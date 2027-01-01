@@ -77,6 +77,33 @@ export const GuestbookAdminSchema = GuestbookSubmissionSchema.extend({
   createdAt: z.string().optional(),
 });
 
+export const GuestbookProfileSettingsSchema = z.object({
+  username: z
+    .string()
+    .trim()
+    .transform((v) => v.replace(/^@+/, ""))
+    .pipe(
+      z
+        .string()
+        .min(3, "Username is required and must be at least 3 characters.")
+        .max(30, "Username must be 30 characters or fewer.")
+        .regex(
+          /^[a-zA-Z0-9._-]+$/,
+          "Username can only use letters, numbers, dots, hyphens, and underscores."
+        )
+    ),
+  website: z
+    .string()
+    .trim()
+    .max(180)
+    .refine(
+      (v) => v === "" || v.startsWith("https://") || v.startsWith("http://"),
+      "Website must start with https:// or http://"
+    )
+    .optional()
+    .or(z.literal("")),
+});
+
 export type GuestbookSubmissionInput = z.infer<
   typeof GuestbookSubmissionSchema
 >;

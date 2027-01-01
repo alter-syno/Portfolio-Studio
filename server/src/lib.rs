@@ -33,6 +33,8 @@ pub mod services {
     pub mod portfolio_content_service;
     #[path = "PortfolioCommunityService.rs"]
     pub mod portfolio_community_service;
+    #[path = "GuestbookProfileService.rs"]
+    pub mod guestbook_profile_service;
     #[path = "CloudinaryService.rs"]
     pub mod cloudinary_service;
     #[path = "AnalyticsService.rs"]

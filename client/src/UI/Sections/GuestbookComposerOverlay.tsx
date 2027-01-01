@@ -7,49 +7,58 @@ import { FloatingOverlay } from "@/UI/Common/FloatingOverlay";
 import { GuestbookAuthBanner } from "@/UI/Sections/GuestbookAuthBanner";
 import { GuestbookFormCard } from "@/UI/Sections/GuestbookFormCard";
 import type { PendingGuestbookPhoto } from "@/UI/Sections/GuestbookImagePicker";
+import { GuestbookSettingsForm } from "@/UI/Sections/GuestbookSettingsForm";
 
 export function GuestbookComposerOverlay({
   open,
   closeOnEscape,
   user,
   githubEnabled,
-  handle,
+  username,
   website,
+  settingsOpen,
+  savingSettings,
   message,
   pendingPhotos,
   submitting,
   cooldown,
   onToggle,
   onClose,
+  onToggleSettings,
   onRequestSignOut,
-  onHandleChange,
+  onUsernameChange,
   onWebsiteChange,
   onMessageChange,
   onAddPhotos,
   onRemovePhoto,
   onPhotoError,
-  onSubmit,
+  onSubmitNote,
+  onSubmitSettings,
 }: {
   open: boolean;
   closeOnEscape: boolean;
   user: GuestbookSessionUser | null;
   githubEnabled: boolean;
-  handle: string;
+  username: string;
   website: string;
+  settingsOpen: boolean;
+  savingSettings: boolean;
   message: string;
   pendingPhotos: PendingGuestbookPhoto[];
   submitting: boolean;
   cooldown: number;
   onToggle: () => void;
   onClose: () => void;
+  onToggleSettings: () => void;
   onRequestSignOut: () => void;
-  onHandleChange: (v: string) => void;
+  onUsernameChange: (v: string) => void;
   onWebsiteChange: (v: string) => void;
   onMessageChange: (v: string) => void;
   onAddPhotos: (items: PendingGuestbookPhoto[]) => void;
   onRemovePhoto: (id: string) => void;
   onPhotoError: (msg: string) => void;
-  onSubmit: (e: FormEvent) => void;
+  onSubmitNote: (e: FormEvent) => void;
+  onSubmitSettings: (e: FormEvent) => void;
 }) {
   return (
     <FloatingOverlay
@@ -65,24 +74,35 @@ export function GuestbookComposerOverlay({
         <div>
           <GuestbookAuthBanner
             user={user}
+            username={username}
+            settingsOpen={settingsOpen}
             githubEnabled={githubEnabled}
+            onToggleSettings={onToggleSettings}
             onRequestSignOut={onRequestSignOut}
           />
-          <GuestbookFormCard
-            handle={handle}
-            website={website}
-            message={message}
-            pendingPhotos={pendingPhotos}
-            submitting={submitting}
-            cooldown={cooldown}
-            onHandleChange={onHandleChange}
-            onWebsiteChange={onWebsiteChange}
-            onMessageChange={onMessageChange}
-            onAddPhotos={onAddPhotos}
-            onRemovePhoto={onRemovePhoto}
-            onPhotoError={onPhotoError}
-            onSubmit={onSubmit}
-          />
+          {settingsOpen ? (
+            <GuestbookSettingsForm
+              username={username}
+              website={website}
+              saving={savingSettings}
+              onUsernameChange={onUsernameChange}
+              onWebsiteChange={onWebsiteChange}
+              onBack={onToggleSettings}
+              onSubmit={onSubmitSettings}
+            />
+          ) : (
+            <GuestbookFormCard
+              message={message}
+              pendingPhotos={pendingPhotos}
+              submitting={submitting}
+              cooldown={cooldown}
+              onMessageChange={onMessageChange}
+              onAddPhotos={onAddPhotos}
+              onRemovePhoto={onRemovePhoto}
+              onPhotoError={onPhotoError}
+              onSubmit={onSubmitNote}
+            />
+          )}
         </div>
       ) : (
         <GuestbookAuthBanner

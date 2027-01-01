@@ -147,6 +147,20 @@ pub struct GuestbookEntryDoc {
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
+pub struct GuestbookProfileDoc {
+    pub author_id: String,
+    pub username: String,
+    pub username_lower: String,
+    #[serde(default)]
+    pub website: Option<String>,
+    #[serde(default)]
+    pub avatar_url: Option<String>,
+    #[serde(default = "Utc::now")]
+    pub updated_at: DateTime<Utc>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
 pub struct PortfolioBundleResponse {
     pub profile: Option<SiteProfileDoc>,
     pub hero_photos: Vec<HeroPhotoDoc>,

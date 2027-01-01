@@ -125,6 +125,26 @@ export async function POST(request: Request) {
     }
 
     const client = createRustApiClient();
+    const profile = await client
+      .request<{ username: string; website?: string | null }>({
+        method: "POST",
+        path: RUST_API_ROUTES.guestbookProfileEnsure,
+        body: {
+          authorId: session.authorId,
+          name: session.name,
+          preferredHandle: session.handle || null,
+          website: session.website || null,
+          avatarUrl: session.image,
+        },
+      })
+      .catch(() => null);
+
+    const handle = profile?.username
+      ? `@${profile.username}`
+      : parsed.data.handle ||
+        `@${session.name.toLowerCase().replace(/[^a-z0-9]/g, "") || "guest"}`;
+    const website = profile?.website ?? (parsed.data.website || null);
+
     const created = await client.request<GuestbookEntry>({
       method: "POST",
       path: RUST_API_ROUTES.guestbook,
@@ -133,8 +153,8 @@ export async function POST(request: Request) {
         authorAvatar: session.image,
         authorProvider: session.provider,
         name: parsed.data.name,
-        handle: parsed.data.handle || null,
-        website: parsed.data.website || null,
+        handle,
+        website,
         message: parsed.data.message,
         images: parsed.data.images,
         approved: true,

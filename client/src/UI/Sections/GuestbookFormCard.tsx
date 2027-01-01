@@ -8,28 +8,20 @@ import {
 } from "@/UI/Sections/GuestbookImagePicker";
 
 export function GuestbookFormCard({
-  handle,
-  website,
   message,
   pendingPhotos,
   submitting,
   cooldown,
-  onHandleChange,
-  onWebsiteChange,
   onMessageChange,
   onAddPhotos,
   onRemovePhoto,
   onPhotoError,
   onSubmit,
 }: {
-  handle: string;
-  website: string;
   message: string;
   pendingPhotos: PendingGuestbookPhoto[];
   submitting: boolean;
   cooldown: number;
-  onHandleChange: (v: string) => void;
-  onWebsiteChange: (v: string) => void;
   onMessageChange: (v: string) => void;
   onAddPhotos: (items: PendingGuestbookPhoto[]) => void;
   onRemovePhoto: (id: string) => void;
@@ -45,41 +37,6 @@ export function GuestbookFormCard({
         <p className="mt-0.5 mb-0 font-mono text-[0.7rem] text-ink-muted">
           You can edit or delete your notes anytime.
         </p>
-      </div>
-
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-        <div>
-          <label
-            htmlFor="gb-handle"
-            className="mb-1 block font-mono text-[0.66rem] uppercase tracking-[0.08em] text-ink-muted"
-          >
-            Handle (optional)
-          </label>
-          <input
-            id="gb-handle"
-            value={handle}
-            onChange={(e) => onHandleChange(e.target.value)}
-            placeholder="@github or role"
-            className="w-full rounded-[2px] border border-rule bg-paper px-3 py-2 font-mono text-[0.8rem] text-ink outline-none focus:border-ink"
-          />
-        </div>
-
-        <div>
-          <label
-            htmlFor="gb-website"
-            className="mb-1 block font-mono text-[0.66rem] uppercase tracking-[0.08em] text-ink-muted"
-          >
-            Website (optional)
-          </label>
-          <input
-            id="gb-website"
-            type="url"
-            value={website}
-            onChange={(e) => onWebsiteChange(e.target.value)}
-            placeholder="https://yoursite.dev"
-            className="w-full rounded-[2px] border border-rule bg-paper px-3 py-2 font-mono text-[0.8rem] text-ink outline-none focus:border-ink"
-          />
-        </div>
       </div>
 
       <div>
@@ -101,7 +58,7 @@ export function GuestbookFormCard({
           value={message}
           onChange={(e) => onMessageChange(e.target.value)}
           placeholder="Say hello, share feedback, or drop what you're building..."
-          className="w-full rounded-[2px] border border-rule bg-paper px-3 py-2 font-mono text-[0.8rem] leading-relaxed text-ink outline-none focus:border-ink"
+          className="w-full rounded-[2px] border border-rule bg-paper-deep/40 px-3 py-2 font-mono text-[0.8rem] leading-relaxed text-ink outline-none focus:border-ink"
         />
       </div>
 

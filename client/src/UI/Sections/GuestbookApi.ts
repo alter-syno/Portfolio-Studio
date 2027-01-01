@@ -1,6 +1,47 @@
 import { PUBLIC_API_ROUTES } from "@/Infrastructure/Routes/RouteRegistry";
-import { GuestbookSubmissionSchema } from "@/Validators/CommunityValidator";
+import {
+  GuestbookProfileSettingsSchema,
+  GuestbookSubmissionSchema,
+} from "@/Validators/CommunityValidator";
 import type { GuestbookViewEntry } from "@/UI/Sections/GuestbookFeed";
+
+export interface GuestbookProfileData {
+  username: string;
+  website: string;
+}
+
+export function validateGuestbookProfile(input: GuestbookProfileData) {
+  const parsed = GuestbookProfileSettingsSchema.safeParse(input);
+  if (!parsed.success) {
+    return {
+      ok: false as const,
+      error: parsed.error.issues[0]?.message || "Check your profile settings.",
+    };
+  }
+  return { ok: true as const, data: parsed.data };
+}
+
+export async function fetchGuestbookProfile(): Promise<GuestbookProfileData | null> {
+  const res = await fetch(PUBLIC_API_ROUTES.guestbookProfile, {
+    cache: "no-store",
+  });
+  const json = (await res.json()) as { data?: GuestbookProfileData | null };
+  return json.data ?? null;
+}
+
+export async function saveGuestbookProfile(payload: GuestbookProfileData) {
+  const res = await fetch(PUBLIC_API_ROUTES.guestbookProfile, {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+  const json = (await res.json()) as {
+    data?: GuestbookProfileData;
+    message?: string;
+    error?: string;
+  };
+  return { ok: res.ok, json };
+}
 
 export function validateGuestbookDraft(input: {
   name: string;

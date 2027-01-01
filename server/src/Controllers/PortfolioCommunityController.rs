@@ -30,6 +30,25 @@ pub struct SyncGuestbookAvatarBody {
     pub avatar_url: String,
 }
 
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct EnsureGuestbookProfileBody {
+    pub author_id: String,
+    pub name: String,
+    pub preferred_handle: Option<String>,
+    pub website: Option<String>,
+    pub avatar_url: Option<String>,
+}
+
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct UpdateGuestbookProfileBody {
+    pub author_id: String,
+    pub username: String,
+    pub website: Option<String>,
+    pub avatar_url: Option<String>,
+}
+
 pub struct PortfolioCommunityController;
 
 impl PortfolioCommunityController {
@@ -134,5 +153,40 @@ impl PortfolioCommunityController {
             .sync_guestbook_avatar(&payload.author_id, &payload.avatar_url)
             .await?;
         Ok(ok_json(json!({ "updated": updated })))
+    }
+
+    pub async fn ensure_guestbook_profile(
+        State(state): State<AppState>,
+        Json(payload): Json<EnsureGuestbookProfileBody>,
+    ) -> Result<Response, ServiceError> {
+        Ok(ok_json(
+            state
+                .service
+                .ensure_guestbook_profile(
+                    &payload.author_id,
+                    &payload.name,
+                    payload.preferred_handle.as_deref(),
+                    payload.website.as_deref(),
+                    payload.avatar_url.as_deref(),
+                )
+                .await?,
+        ))
+    }
+
+    pub async fn update_guestbook_profile(
+        State(state): State<AppState>,
+        Json(payload): Json<UpdateGuestbookProfileBody>,
+    ) -> Result<Response, ServiceError> {
+        Ok(ok_json(
+            state
+                .service
+                .update_guestbook_profile(
+                    &payload.author_id,
+                    &payload.username,
+                    payload.website,
+                    payload.avatar_url,
+                )
+                .await?,
+        ))
     }
 }

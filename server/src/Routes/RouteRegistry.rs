@@ -183,6 +183,14 @@ impl RouteRegistry {
                 axum::routing::post(PortfolioCommunityController::sync_guestbook_avatar),
             )
             .route(
+                "/guestbook/profile/ensure",
+                axum::routing::post(PortfolioCommunityController::ensure_guestbook_profile),
+            )
+            .route(
+                "/guestbook/profile",
+                put(PortfolioCommunityController::update_guestbook_profile),
+            )
+            .route(
                 "/guestbook/{id}/react",
                 axum::routing::post(PortfolioCommunityController::react_guestbook_entry),
             )

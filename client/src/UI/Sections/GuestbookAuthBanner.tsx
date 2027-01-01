@@ -1,17 +1,24 @@
 "use client";
 
 import { signIn } from "next-auth/react";
-import { LogOut, ShieldCheck } from "lucide-react";
+import { LogOut, PenLine, Settings, ShieldCheck } from "lucide-react";
 import type { GuestbookSessionUser } from "@/Auth/NextAuthConfig";
+import { Tooltip } from "@/UI/Common/Tooltip";
 import { SocialIcon } from "@/UI/Decorations/Icons";
 
 export function GuestbookAuthBanner({
   user,
+  username,
+  settingsOpen,
   githubEnabled,
+  onToggleSettings,
   onRequestSignOut,
 }: {
   user: GuestbookSessionUser | null;
+  username?: string;
+  settingsOpen?: boolean;
   githubEnabled: boolean;
+  onToggleSettings?: () => void;
   onRequestSignOut: () => void;
 }) {
   if (!user) {
@@ -68,7 +75,7 @@ export function GuestbookAuthBanner({
               onClick={() =>
                 void signIn("github", { callbackUrl: "/guestbook" })
               }
-              className="flex w-full cursor-pointer items-center justify-center gap-2.5 rounded-[2px] border border-ink bg-paper px-4 py-2.5 font-mono text-[0.78rem] text-ink transition-colors hover:bg-paper-deep"
+              className="flex w-full cursor-pointer items-center justify-center gap-2.5 rounded-[2px] border border-ink bg-paper-deep px-4 py-2.5 font-mono text-[0.78rem] text-ink transition-colors hover:bg-paper"
             >
               <span className="inline-flex h-4 w-4 items-center justify-center [&>svg]:h-4 [&>svg]:w-4">
                 <SocialIcon name="github" />
@@ -82,7 +89,7 @@ export function GuestbookAuthBanner({
   }
 
   return (
-    <div className="flex items-center justify-between gap-3 border-b border-rule bg-paper/70 px-5 py-3.5">
+    <div className="flex items-center justify-between gap-2 border-b border-rule bg-paper-deep px-4 py-3">
       <div className="flex min-w-0 items-center gap-2.5">
         {user.image ? (
           <img
@@ -98,30 +105,61 @@ export function GuestbookAuthBanner({
         )}
         <div className="min-w-0">
           <div className="flex items-center gap-1.5">
-            <span className="truncate font-serif text-[0.98rem] text-ink">
+            <span className="truncate font-serif text-[0.96rem] text-ink">
               {user.name}
             </span>
-            <span className="shrink-0 rounded-[2px] border border-rule bg-paper px-1.5 py-0.5 font-mono text-[0.58rem] uppercase text-ink-muted">
+            <span className="shrink-0 rounded-[2px] border border-rule bg-paper px-1.5 py-0.5 font-mono text-[0.56rem] uppercase text-ink-muted">
               {user.provider}
             </span>
           </div>
-          {user.email ? (
-            <div className="truncate font-mono text-[0.68rem] text-ink-muted">
-              {user.email}
-            </div>
-          ) : null}
+          <div className="truncate font-mono text-[0.68rem] text-ink-muted">
+            {username ? `@${username}` : user.email}
+          </div>
         </div>
       </div>
 
-      <button
-        type="button"
-        onClick={onRequestSignOut}
-        title="Sign out"
-        className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-[2px] border border-rule bg-paper px-2.5 py-1.5 font-mono text-[0.7rem] text-ink-soft transition-colors hover:border-ink hover:text-ink"
-      >
-        <LogOut className="h-3.5 w-3.5" />
-        <span>Sign out</span>
-      </button>
+      <div className="flex shrink-0 items-center gap-1.5">
+        {onToggleSettings ? (
+          <Tooltip
+            align="end"
+            content={
+              settingsOpen
+                ? "Back to Leave a note"
+                : "Profile settings (username & website)"
+            }
+          >
+            <button
+              type="button"
+              onClick={onToggleSettings}
+              aria-label={
+                settingsOpen ? "Back to Leave a note" : "Profile settings"
+              }
+              className={`grid h-8 w-8 cursor-pointer place-items-center rounded-[2px] border transition-colors ${
+                settingsOpen
+                  ? "border-ink bg-ink text-paper"
+                  : "border-rule bg-paper text-ink-soft hover:border-ink hover:text-ink"
+              }`}
+            >
+              {settingsOpen ? (
+                <PenLine className="h-3.5 w-3.5" />
+              ) : (
+                <Settings className="h-3.5 w-3.5" />
+              )}
+            </button>
+          </Tooltip>
+        ) : null}
+
+        <Tooltip align="end" content="Sign out">
+          <button
+            type="button"
+            onClick={onRequestSignOut}
+            aria-label="Sign out"
+            className="grid h-8 w-8 cursor-pointer place-items-center rounded-[2px] border border-rule bg-paper text-ink-soft transition-colors hover:border-maroon hover:text-maroon"
+          >
+            <LogOut className="h-3.5 w-3.5" />
+          </button>
+        </Tooltip>
+      </div>
     </div>
   );
 }

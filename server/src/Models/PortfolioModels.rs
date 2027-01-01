@@ -218,6 +218,6 @@ fn default_published() -> bool {
 #[path = "PortfolioExtraModels.rs"]
 pub mod extra;
 pub use extra::{
-    AuditLogDoc, ComparisonRowDoc, ContactMessageDoc, GuestbookEntryDoc, PortfolioBundleResponse,
-    ServiceOfferingDoc, StudyResourceDoc, StudyTrackDoc,
+    AuditLogDoc, ComparisonRowDoc, ContactMessageDoc, GuestbookEntryDoc, GuestbookProfileDoc,
+    PortfolioBundleResponse, ServiceOfferingDoc, StudyResourceDoc, StudyTrackDoc,
 };
