@@ -10,14 +10,13 @@ export async function GET(req: Request) {
   }
 
   const url = new URL(req.url);
-  const range = url.searchParams.get("range") || "7d";
   const scope = url.searchParams.get("scope") || "all";
 
   try {
     const client = createRustApiClient();
     const res = await client.request<unknown>({
       method: "GET",
-      path: RUST_API_ROUTES.analyticsSummary(range, scope),
+      path: RUST_API_ROUTES.analyticsSummary("all", scope),
       adminContext: {
         adminId: session.id,
         role: session.role,

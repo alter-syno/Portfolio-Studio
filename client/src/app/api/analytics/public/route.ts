@@ -1,23 +1,47 @@
 import { NextResponse } from "next/server";
 import { createRustApiClient } from "@/Infrastructure/Http/RustApiClient";
 import { RUST_API_ROUTES } from "@/Infrastructure/Routes/RouteRegistry";
+import { gitHubStatsService } from "@/Infrastructure/Analytics/GitHubStatsService";
 
-export async function GET(req: Request) {
-  const url = new URL(req.url);
-  const range = url.searchParams.get("range") || "7d";
+export const dynamic = "force-dynamic";
 
-  try {
-    const client = createRustApiClient();
-    const summary = await client.request<unknown>({
+export async function GET() {
+  const client = createRustApiClient();
+
+  const [siteResult, githubResult] = await Promise.allSettled([
+    client.request<unknown>({
       method: "GET",
-      path: RUST_API_ROUTES.analyticsPublic(range),
-      revalidateSeconds: 30,
-    });
-    return NextResponse.json({ data: summary }, { status: 200 });
-  } catch {
-    return NextResponse.json(
-      { error: "Public stats are temporarily unavailable." },
-      { status: 502 }
-    );
-  }
+      path: RUST_API_ROUTES.analyticsPublic("all"),
+    }),
+    gitHubStatsService.getStats(),
+  ]);
+
+  const site =
+    siteResult.status === "fulfilled"
+      ? siteResult.value
+      : {
+          range: "all",
+          totalPageviews: 0,
+          uniqueVisitors: 0,
+          totalSessions: 0,
+          bounceRate: 0,
+          avgViewsPerSession: 0,
+          series: [],
+          topPages: [],
+          countries: [],
+        };
+
+  const github =
+    githubResult.status === "fulfilled" ? githubResult.value : null;
+
+  return NextResponse.json(
+    {
+      data: {
+        site,
+        github,
+        siteOffline: siteResult.status === "rejected",
+      },
+    },
+    { status: 200 }
+  );
 }

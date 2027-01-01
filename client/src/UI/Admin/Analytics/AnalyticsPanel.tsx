@@ -9,18 +9,9 @@ import {
 } from "@/UI/Admin/Analytics/AnalyticsCharts";
 import { RecentVisitsTable } from "@/UI/Admin/Analytics/RecentVisitsTable";
 import type {
-  AnalyticsRange,
   AnalyticsScope,
   AnalyticsSummary,
 } from "@/UI/Admin/Analytics/AnalyticsTypes";
-
-const RANGES: { key: AnalyticsRange; label: string }[] = [
-  { key: "24h", label: "24h" },
-  { key: "7d", label: "7d" },
-  { key: "30d", label: "30d" },
-  { key: "90d", label: "90d" },
-  { key: "all", label: "All" },
-];
 
 const SCOPES: { key: AnalyticsScope; label: string }[] = [
   { key: "all", label: "All Pages" },
@@ -51,7 +42,6 @@ function AnalyticsSkeleton() {
 }
 
 export function AnalyticsPanel() {
-  const [range, setRange] = useState<AnalyticsRange>("7d");
   const [scope, setScope] = useState<AnalyticsScope>("all");
   const [data, setData] = useState<AnalyticsSummary | null>(null);
   const [loading, setLoading] = useState(true);
@@ -62,7 +52,7 @@ export function AnalyticsPanel() {
     setLoading(true);
     setError(null);
     try {
-      const res = await fetch(ADMIN_CLIENT_ROUTES.apiAnalytics(range, scope), {
+      const res = await fetch(ADMIN_CLIENT_ROUTES.apiAnalytics("all", scope), {
         cache: "no-store",
       });
       const json = (await res.json()) as {
@@ -80,7 +70,7 @@ export function AnalyticsPanel() {
     } finally {
       setLoading(false);
     }
-  }, [range, scope]);
+  }, [scope]);
 
   useEffect(() => {
     void loadStats();
@@ -113,23 +103,6 @@ export function AnalyticsPanel() {
                 }`}
               >
                 {s.label}
-              </button>
-            ))}
-          </div>
-
-          <div className="inline-flex rounded-[2px] border border-rule bg-paper-card p-0.5">
-            {RANGES.map((r) => (
-              <button
-                key={r.key}
-                type="button"
-                onClick={() => setRange(r.key)}
-                className={`cursor-pointer rounded-[2px] border-0 px-2.5 py-1 font-mono text-[0.72rem] transition-colors ${
-                  range === r.key
-                    ? "bg-ink text-paper"
-                    : "bg-transparent text-ink-soft hover:text-ink"
-                }`}
-              >
-                {r.label}
               </button>
             ))}
           </div>

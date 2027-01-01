@@ -3,17 +3,18 @@
 import { useCallback, useEffect, useState } from "react";
 import { RefreshCw } from "lucide-react";
 import { PUBLIC_API_ROUTES } from "@/Infrastructure/Routes/RouteRegistry";
+import type { GitHubStatsSummary } from "@/Infrastructure/Analytics/GitHubStatsService";
 import {
   RankedMetricCard,
   TrafficSeriesChart,
 } from "@/UI/Admin/Analytics/AnalyticsCharts";
 import type {
-  AnalyticsRange,
   RankedMetric,
   TimeBucket,
 } from "@/UI/Admin/Analytics/AnalyticsTypes";
+import { GitHubStatsSection } from "@/UI/Sections/GitHubStatsSection";
 
-export interface PublicAnalyticsData {
+export interface PublicSiteAnalytics {
   range: string;
   totalPageviews: number;
   uniqueVisitors: number;
@@ -25,13 +26,11 @@ export interface PublicAnalyticsData {
   countries: RankedMetric[];
 }
 
-const RANGES: { key: AnalyticsRange; label: string }[] = [
-  { key: "24h", label: "24h" },
-  { key: "7d", label: "7d" },
-  { key: "30d", label: "30d" },
-  { key: "90d", label: "90d" },
-  { key: "all", label: "All" },
-];
+interface PublicStatsPayload {
+  site: PublicSiteAnalytics;
+  github: GitHubStatsSummary | null;
+  siteOffline?: boolean;
+}
 
 function StatsSkeleton() {
   return (
@@ -54,8 +53,7 @@ function StatsSkeleton() {
 }
 
 export function PublicStatsClient() {
-  const [range, setRange] = useState<AnalyticsRange>("7d");
-  const [data, setData] = useState<PublicAnalyticsData | null>(null);
+  const [payload, setPayload] = useState<PublicStatsPayload | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -63,63 +61,47 @@ export function PublicStatsClient() {
     setLoading(true);
     setError(null);
     try {
-      const res = await fetch(PUBLIC_API_ROUTES.analyticsPublic(range), {
+      const res = await fetch(PUBLIC_API_ROUTES.analyticsPublic("all"), {
         cache: "no-store",
       });
       const json = (await res.json()) as {
-        data?: PublicAnalyticsData;
+        data?: PublicStatsPayload;
         error?: string;
       };
       if (!res.ok || !json.data) {
         setError(json.error || "Could not load public stats right now.");
         return;
       }
-      setData(json.data);
+      setPayload(json.data);
     } catch {
-      setError("Network error while loading public stats.");
+      setError("Could not reach the stats service. Please tap Refresh.");
     } finally {
       setLoading(false);
     }
-  }, [range]);
+  }, []);
 
   useEffect(() => {
     void loadStats();
   }, [loadStats]);
 
+  const data = payload?.site ?? null;
+
   return (
-    <div className="relative z-[2] space-y-6">
+    <div className="relative z-[2] space-y-8">
       <div className="flex flex-wrap items-center justify-between gap-3 border-y border-rule py-3">
         <span className="font-mono text-[0.74rem] text-ink-soft">
-          Cookieless, privacy-first stats — public pages &amp; country totals
-          only
+          All-time cookieless analytics — public pages, visitor countries &amp;
+          GitHub stats
         </span>
-        <div className="flex flex-wrap items-center gap-2">
-          <div className="inline-flex rounded-[2px] border border-rule bg-paper-card p-0.5">
-            {RANGES.map((r) => (
-              <button
-                key={r.key}
-                type="button"
-                onClick={() => setRange(r.key)}
-                className={`cursor-pointer rounded-[2px] border-0 px-2.5 py-1 font-mono text-[0.72rem] transition-colors ${
-                  range === r.key
-                    ? "bg-ink text-paper"
-                    : "bg-transparent text-ink-soft hover:text-ink"
-                }`}
-              >
-                {r.label}
-              </button>
-            ))}
-          </div>
-          <button
-            type="button"
-            onClick={() => void loadStats()}
-            disabled={loading}
-            className="inline-flex cursor-pointer items-center gap-1.5 rounded-[2px] border border-ink bg-paper px-3 py-1.5 font-mono text-[0.74rem] text-ink hover:bg-paper-hover disabled:opacity-50"
-          >
-            <RefreshCw className="h-3.5 w-3.5" />
-            <span>Refresh</span>
-          </button>
-        </div>
+        <button
+          type="button"
+          onClick={() => void loadStats()}
+          disabled={loading}
+          className="inline-flex cursor-pointer items-center gap-1.5 rounded-[2px] border border-ink bg-paper px-3 py-1.5 font-mono text-[0.74rem] text-ink hover:bg-paper-hover disabled:opacity-50"
+        >
+          <RefreshCw className="h-3.5 w-3.5" />
+          <span>Refresh</span>
+        </button>
       </div>
 
       {error ? (
@@ -140,7 +122,7 @@ export function PublicStatsClient() {
               {
                 label: "Pageviews",
                 value: String(data.totalPageviews),
-                sub: "Public routes",
+                sub: "All-time public",
               },
               {
                 label: "Unique Visitors",
@@ -196,6 +178,10 @@ export function PublicStatsClient() {
               items={data.countries}
             />
           </div>
+
+          {payload?.github ? (
+            <GitHubStatsSection github={payload.github} />
+          ) : null}
         </>
       ) : null}
     </div>
