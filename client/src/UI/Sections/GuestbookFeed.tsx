@@ -200,6 +200,7 @@ export function GuestbookFeed({
                   </span>
 
                   <Tooltip
+                    align="end"
                     content={
                       signedIn
                         ? entry.hasReacted
@@ -226,7 +227,7 @@ export function GuestbookFeed({
 
                   {entry.isOwner && !isEditing ? (
                     <>
-                      <Tooltip content="Edit your note">
+                      <Tooltip align="end" content="Edit your note">
                         <button
                           type="button"
                           onClick={() => startEdit(entry)}
@@ -236,7 +237,7 @@ export function GuestbookFeed({
                           <Pencil className="h-3 w-3" />
                         </button>
                       </Tooltip>
-                      <Tooltip content="Delete your note">
+                      <Tooltip align="end" content="Delete your note">
                         <button
                           type="button"
                           onClick={() => onRequestDelete(entry)}

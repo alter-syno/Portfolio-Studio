@@ -1,7 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { useId, useState } from "react";
+import { useEffect, useId, useState } from "react";
 
 export interface TooltipProps {
   content: ReactNode;
@@ -33,6 +33,17 @@ export function Tooltip({
   const [open, setOpen] = useState(false);
   const tooltipId = useId();
 
+  useEffect(() => {
+    if (!open) return;
+    const close = () => setOpen(false);
+    window.addEventListener("scroll", close, { passive: true });
+    window.addEventListener("resize", close, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", close);
+      window.removeEventListener("resize", close);
+    };
+  }, [open]);
+
   const positionClass = side === "top" ? "bottom-full mb-2" : "top-full mt-2";
   const arrowPositionClass =
     side === "top"
@@ -46,6 +57,7 @@ export function Tooltip({
       onMouseLeave={() => setOpen(false)}
       onFocus={() => setOpen(true)}
       onBlur={() => setOpen(false)}
+      onClick={() => setOpen(false)}
       aria-describedby={open ? tooltipId : undefined}
     >
       {children}
@@ -53,7 +65,7 @@ export function Tooltip({
         <span
           id={tooltipId}
           role="tooltip"
-          className={`pointer-events-none absolute z-50 whitespace-nowrap rounded-[2px] border border-ink bg-ink px-2.5 py-1 font-mono text-[0.66rem] leading-snug text-paper shadow-[2px_3px_0_rgba(22,21,19,0.22)] transition-opacity duration-150 ${positionClass} ${ALIGN_CLASSES[align]}`}
+          className={`pointer-events-none absolute z-50 w-max max-w-[min(200px,calc(100vw-2rem))] whitespace-normal rounded-[2px] border border-ink bg-ink px-2.5 py-1 text-center font-mono text-[0.64rem] leading-snug text-paper shadow-[2px_3px_0_rgba(22,21,19,0.22)] transition-opacity duration-150 min-[640px]:max-w-none min-[640px]:whitespace-nowrap min-[640px]:text-left min-[640px]:text-[0.66rem] ${positionClass} ${ALIGN_CLASSES[align]}`}
         >
           {content}
           <span
