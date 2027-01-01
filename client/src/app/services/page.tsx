@@ -48,8 +48,8 @@ export async function generateMetadata(): Promise<Metadata> {
     path: "/services",
     ogImage: "/og/services.png",
     ogAlt: `Services — Custom MCP Servers, AI Workflows & Full-Stack Apps by ${profile.fullName}`,
-    iconUrl: "/icons/services.svg?v=1",
-    iconType: "image/svg+xml",
+    iconUrl: "/icons/services.png?v=2",
+    iconType: "image/png",
     keywords: [
       ...titles,
       "Hire Agentic AI Developer",

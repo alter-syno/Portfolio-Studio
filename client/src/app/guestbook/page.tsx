@@ -27,8 +27,8 @@ export const metadata: Metadata = buildPageMetadata({
   path: "/guestbook",
   ogImage: "/og/guestbook.png",
   ogAlt: "Guestbook — Leave a note on Jhon Ladines' portfolio",
-  iconUrl: "/icons/guestbook.svg?v=1",
-  iconType: "image/svg+xml",
+  iconUrl: "/icons/guestbook.png?v=2",
+  iconType: "image/png",
   keywords: [
     "Developer Guestbook",
     "Portfolio Guestbook",

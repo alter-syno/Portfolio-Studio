@@ -46,7 +46,7 @@ export function GuestbookFeed({
   if (entries.length === 0) {
     return (
       <div className="rounded-[2px] border border-rule bg-paper-card p-8 text-center font-mono text-[0.82rem] text-ink-muted">
-        No notes yet—sign in above to be the first!
+        No notes yet—click the chat button at the bottom right to be the first!
       </div>
     );
   }

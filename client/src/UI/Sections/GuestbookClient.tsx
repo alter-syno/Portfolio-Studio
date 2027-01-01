@@ -2,10 +2,12 @@
 
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { signOut } from "next-auth/react";
+import { MessageSquarePlus } from "lucide-react";
 import type { GuestbookSessionUser } from "@/Auth/NextAuthConfig";
 import { GuestbookSubmissionSchema } from "@/Validators/CommunityValidator";
-import { ConfirmDialog } from "@/UI/Common/ConfirmDialog";
+import { FloatingOverlay } from "@/UI/Common/FloatingOverlay";
 import { useToast } from "@/UI/Common/ToastProvider";
+import { GuestbookConfirmDialogs } from "@/UI/Sections/GuestbookConfirmDialogs";
 import {
   deleteGuestbookNote,
   fetchGuestbookEntries,
@@ -34,6 +36,7 @@ export function GuestbookClient({
   const [entries, setEntries] = useState<GuestbookViewEntry[]>([]);
   const [loading, setLoading] = useState(true);
   const [page, setPage] = useState(1);
+  const [overlayOpen, setOverlayOpen] = useState(false);
   const [handle, setHandle] = useState(initialUser?.handle ?? "");
   const [website, setWebsite] = useState(initialUser?.website ?? "");
   const [message, setMessage] = useState("");
@@ -103,6 +106,7 @@ export function GuestbookClient({
         await loadEntries();
       }
       setMessage("");
+      setOverlayOpen(false);
       pushToast("success", json.message || "Added to the guestbook!");
     } catch {
       pushToast("error", "Network error while posting your note.");
@@ -183,6 +187,7 @@ export function GuestbookClient({
 
   async function handleToggleReaction(id: string) {
     if (!initialUser) {
+      setOverlayOpen(true);
       pushToast("info", "Sign in with Google or GitHub to react to notes.");
       return;
     }
@@ -208,27 +213,25 @@ export function GuestbookClient({
     }
   }
 
+  const anyDialogOpen =
+    Boolean(pendingEdit) || Boolean(deletingTarget) || signOutConfirmOpen;
+
   return (
-    <div className="relative z-[2] space-y-8">
-      <div className="grid grid-cols-1 items-stretch gap-5 min-[861px]:grid-cols-[310px_minmax(0,1fr)]">
-        <GuestbookAuthBanner
-          user={initialUser}
-          githubEnabled={githubEnabled}
-          onRequestSignOut={() => setSignOutConfirmOpen(true)}
-        />
-        <GuestbookFormCard
-          signedIn={Boolean(initialUser)}
-          entryCount={entries.length}
-          handle={handle}
-          website={website}
-          message={message}
-          submitting={submitting}
-          cooldown={cooldown}
-          onHandleChange={setHandle}
-          onWebsiteChange={setWebsite}
-          onMessageChange={setMessage}
-          onSubmit={(e) => void handleSubmit(e)}
-        />
+    <div className="relative z-[2] space-y-6">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-[2px] border border-rule bg-paper-card px-4 py-3 font-mono text-[0.76rem]">
+        <span className="text-ink-muted">
+          {loading
+            ? "Loading community wall..."
+            : `${entries.length} ${entries.length === 1 ? "note" : "notes"} on the wall`}
+        </span>
+        <button
+          type="button"
+          onClick={() => setOverlayOpen(true)}
+          className="inline-flex cursor-pointer items-center gap-1.5 text-ink underline decoration-1 underline-offset-4 transition-colors hover:text-accent"
+        >
+          <MessageSquarePlus className="h-3.5 w-3.5" />
+          <span>{initialUser ? "Leave a note" : "Sign in to write"}</span>
+        </button>
       </div>
 
       <GuestbookFeed
@@ -243,36 +246,56 @@ export function GuestbookClient({
         onToggleReaction={handleToggleReaction}
       />
 
-      <ConfirmDialog
-        open={Boolean(pendingEdit)}
-        title="Save changes to your note?"
-        description="Your updated guestbook note will be visible immediately on the community wall."
-        confirmLabel="Yes, save changes"
-        busy={dialogBusy}
-        onConfirm={() => void confirmSaveEdit()}
-        onCancel={() => setPendingEdit(null)}
-      />
+      <FloatingOverlay
+        open={overlayOpen}
+        onToggle={() => setOverlayOpen((prev) => !prev)}
+        onClose={() => setOverlayOpen(false)}
+        closeOnEscape={!anyDialogOpen}
+        triggerLabel={
+          initialUser ? "Leave a guestbook note" : "Sign in to leave a note"
+        }
+        closeLabel="Close guestbook composer"
+        triggerIcon={<MessageSquarePlus className="h-5 w-5" />}
+      >
+        {initialUser ? (
+          <div>
+            <GuestbookAuthBanner
+              user={initialUser}
+              githubEnabled={githubEnabled}
+              onRequestSignOut={() => setSignOutConfirmOpen(true)}
+            />
+            <GuestbookFormCard
+              handle={handle}
+              website={website}
+              message={message}
+              submitting={submitting}
+              cooldown={cooldown}
+              onHandleChange={setHandle}
+              onWebsiteChange={setWebsite}
+              onMessageChange={setMessage}
+              onSubmit={(e) => void handleSubmit(e)}
+            />
+          </div>
+        ) : (
+          <GuestbookAuthBanner
+            user={null}
+            githubEnabled={githubEnabled}
+            onRequestSignOut={() => setSignOutConfirmOpen(true)}
+          />
+        )}
+      </FloatingOverlay>
 
-      <ConfirmDialog
-        open={Boolean(deletingTarget)}
-        title="Delete your guestbook note?"
-        description="This permanently removes your note from the guestbook wall."
-        confirmLabel="Yes, delete note"
-        destructive
+      <GuestbookConfirmDialogs
+        editOpen={Boolean(pendingEdit)}
+        deleteOpen={Boolean(deletingTarget)}
+        signOutOpen={signOutConfirmOpen}
         busy={dialogBusy}
-        onConfirm={() => void confirmDelete()}
-        onCancel={() => setDeletingTarget(null)}
-      />
-
-      <ConfirmDialog
-        open={signOutConfirmOpen}
-        title="Sign out of Guestbook?"
-        description="You will need to sign in again with Google or GitHub to post, edit, delete, or react to notes."
-        confirmLabel="Yes, sign out"
-        cancelLabel="Stay signed in"
-        busy={dialogBusy}
-        onConfirm={() => void confirmSignOut()}
-        onCancel={() => setSignOutConfirmOpen(false)}
+        onConfirmEdit={() => void confirmSaveEdit()}
+        onCancelEdit={() => setPendingEdit(null)}
+        onConfirmDelete={() => void confirmDelete()}
+        onCancelDelete={() => setDeletingTarget(null)}
+        onConfirmSignOut={() => void confirmSignOut()}
+        onCancelSignOut={() => setSignOutConfirmOpen(false)}
       />
     </div>
   );

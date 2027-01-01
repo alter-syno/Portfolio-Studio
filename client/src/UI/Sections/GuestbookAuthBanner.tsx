@@ -16,7 +16,7 @@ export function GuestbookAuthBanner({
 }) {
   if (!user) {
     return (
-      <div className="flex h-full flex-col justify-between rounded-[2px] border border-ink bg-paper-card p-5 shadow-[6px_8px_0_var(--ink)] min-[768px]:p-6">
+      <div className="flex flex-col justify-between p-5 sm:p-6">
         <div className="space-y-2">
           <div className="flex items-center gap-1.5 font-mono text-[0.66rem] uppercase tracking-[0.09em] text-ink-muted">
             <ShieldCheck className="h-3.5 w-3.5 text-accent" />
@@ -82,51 +82,42 @@ export function GuestbookAuthBanner({
   }
 
   return (
-    <div className="flex h-full flex-col justify-between gap-4 rounded-[2px] border border-ink bg-paper-card p-5 shadow-[6px_8px_0_var(--ink)] min-[768px]:p-6">
-      <div className="space-y-3">
-        <div className="flex items-center justify-between gap-2 border-b border-rule pb-2.5">
-          <span className="font-mono text-[0.66rem] uppercase tracking-[0.09em] text-ink-muted">
-            SIGNED IN
+    <div className="flex items-center justify-between gap-3 border-b border-rule bg-paper/70 px-5 py-3.5">
+      <div className="flex min-w-0 items-center gap-2.5">
+        {user.image ? (
+          <img
+            src={user.image}
+            alt={user.name}
+            referrerPolicy="no-referrer"
+            className="h-9 w-9 shrink-0 rounded-full border border-rule object-cover"
+          />
+        ) : (
+          <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-ink bg-ink font-mono text-[0.8rem] text-paper">
+            {user.name.slice(0, 1).toUpperCase()}
           </span>
-          <span className="rounded-[2px] border border-rule bg-paper px-1.5 py-0.5 font-mono text-[0.62rem] uppercase text-ink-muted">
-            {user.provider}
-          </span>
-        </div>
-
-        <div className="flex items-center gap-3">
-          {user.image ? (
-            <img
-              src={user.image}
-              alt={user.name}
-              referrerPolicy="no-referrer"
-              className="h-10 w-10 shrink-0 rounded-full border border-rule object-cover"
-            />
-          ) : (
-            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full border border-ink bg-ink font-mono text-[0.85rem] text-paper">
-              {user.name.slice(0, 1).toUpperCase()}
-            </span>
-          )}
-          <div className="min-w-0">
-            <div className="truncate font-serif text-[1.08rem] text-ink">
+        )}
+        <div className="min-w-0">
+          <div className="flex items-center gap-1.5">
+            <span className="truncate font-serif text-[0.98rem] text-ink">
               {user.name}
-            </div>
-            {user.email ? (
-              <div className="truncate font-mono text-[0.7rem] text-ink-muted">
-                {user.email}
-              </div>
-            ) : null}
+            </span>
+            <span className="shrink-0 rounded-[2px] border border-rule bg-paper px-1.5 py-0.5 font-mono text-[0.58rem] uppercase text-ink-muted">
+              {user.provider}
+            </span>
           </div>
+          {user.email ? (
+            <div className="truncate font-mono text-[0.68rem] text-ink-muted">
+              {user.email}
+            </div>
+          ) : null}
         </div>
-
-        <p className="m-0 font-mono text-[0.72rem] leading-relaxed text-ink-soft">
-          Your notes are linked to this account—edit, delete, or react anytime.
-        </p>
       </div>
 
       <button
         type="button"
         onClick={onRequestSignOut}
-        className="inline-flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-[2px] border border-rule bg-paper px-3 py-2 font-mono text-[0.74rem] text-ink-soft transition-colors hover:border-ink hover:text-ink"
+        title="Sign out"
+        className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-[2px] border border-rule bg-paper px-2.5 py-1.5 font-mono text-[0.7rem] text-ink-soft transition-colors hover:border-ink hover:text-ink"
       >
         <LogOut className="h-3.5 w-3.5" />
         <span>Sign out</span>
