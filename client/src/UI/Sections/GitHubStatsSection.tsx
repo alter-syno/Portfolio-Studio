@@ -3,6 +3,7 @@
 import { GitFork, Star } from "lucide-react";
 import type { GitHubStatsSummary } from "@/Infrastructure/Analytics/GitHubStatsService";
 import { RankedMetricCard } from "@/UI/Admin/Analytics/AnalyticsCharts";
+import { GitHubContributionGrid } from "@/UI/Sections/GitHubContributionGrid";
 
 export function GitHubStatsSection({ github }: { github: GitHubStatsSummary }) {
   const kpis = [
@@ -82,6 +83,11 @@ export function GitHubStatsSection({ github }: { github: GitHubStatsSummary }) {
           </div>
         ))}
       </div>
+
+      <GitHubContributionGrid
+        weeks={github.contributionWeeks}
+        total={github.contributionsLastYear}
+      />
 
       <div className="grid grid-cols-1 gap-5 min-[861px]:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)]">
         <RankedMetricCard

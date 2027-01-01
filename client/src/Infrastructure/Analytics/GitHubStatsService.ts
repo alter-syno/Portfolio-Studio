@@ -14,6 +14,16 @@ export interface GitHubLanguageMetric {
   visitors: number;
 }
 
+export interface GitHubContributionDay {
+  date: string;
+  count: number;
+  level: 0 | 1 | 2 | 3 | 4;
+}
+
+export interface GitHubContributionWeek {
+  days: GitHubContributionDay[];
+}
+
 export interface GitHubStatsSummary {
   username: string;
   profileUrl: string;
@@ -23,6 +33,7 @@ export interface GitHubStatsSummary {
   totalStars: number;
   totalForks: number;
   contributionsLastYear: number;
+  contributionWeeks: GitHubContributionWeek[];
   topLanguages: GitHubLanguageMetric[];
   topRepos: GitHubRepoSummary[];
 }
@@ -62,38 +73,61 @@ class GitHubStatsService {
     return headers;
   }
 
+  private toLevel(count: number): 0 | 1 | 2 | 3 | 4 {
+    if (count <= 0) return 0;
+    if (count <= 2) return 1;
+    if (count <= 5) return 2;
+    if (count <= 10) return 3;
+    return 4;
+  }
+
   private async fetchYearlyContributions(
     username: string,
     headers: Record<string, string>
-  ): Promise<number> {
-    if (!headers.Authorization) return 0;
+  ): Promise<{ total: number; weeks: GitHubContributionWeek[] }> {
+    if (!headers.Authorization) return { total: 0, weeks: [] };
     try {
       const res = await fetch("https://api.github.com/graphql", {
         method: "POST",
         headers: { ...headers, "Content-Type": "application/json" },
         body: JSON.stringify({
           query:
-            "query($login:String!){user(login:$login){contributionsCollection{contributionCalendar{totalContributions}}}}",
+            "query($login:String!){user(login:$login){contributionsCollection{contributionCalendar{totalContributions weeks{contributionDays{date contributionCount}}}}}}",
           variables: { login: username },
         }),
         cache: "no-store",
       });
-      if (!res.ok) return 0;
+      if (!res.ok) return { total: 0, weeks: [] };
       const json = (await res.json()) as {
         data?: {
           user?: {
             contributionsCollection?: {
-              contributionCalendar?: { totalContributions?: number };
+              contributionCalendar?: {
+                totalContributions?: number;
+                weeks?: {
+                  contributionDays: {
+                    date: string;
+                    contributionCount: number;
+                  }[];
+                }[];
+              };
             };
           };
         };
       };
-      return (
-        json.data?.user?.contributionsCollection?.contributionCalendar
-          ?.totalContributions ?? 0
-      );
+      const cal =
+        json.data?.user?.contributionsCollection?.contributionCalendar;
+      const total = cal?.totalContributions ?? 0;
+      const weeks: GitHubContributionWeek[] = (cal?.weeks ?? []).map((w) => ({
+        days: w.contributionDays.map((d) => ({
+          date: d.date,
+          count: d.contributionCount,
+          level: this.toLevel(d.contributionCount),
+        })),
+      }));
+      return { total, weeks };
     } catch {
-      return 0;
+      return { total: 0, weeks: [] };
     }
   }
 
@@ -106,7 +140,7 @@ class GitHubStatsService {
     const headers = this.buildHeaders();
 
     try {
-      const [userRes, reposRes, contributionsLastYear] = await Promise.all([
+      const [userRes, reposRes, contrib] = await Promise.all([
         fetch(`https://api.github.com/users/${encodeURIComponent(username)}`, {
           headers,
           cache: "no-store",
@@ -169,7 +203,8 @@ class GitHubStatsService {
         following: user.following,
         totalStars,
         totalForks,
-        contributionsLastYear,
+        contributionsLastYear: contrib.total,
+        contributionWeeks: contrib.weeks,
         topLanguages,
         topRepos,
       };

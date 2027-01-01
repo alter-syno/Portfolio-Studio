@@ -13,6 +13,7 @@ import type {
   TimeBucket,
 } from "@/UI/Admin/Analytics/AnalyticsTypes";
 import { GitHubStatsSection } from "@/UI/Sections/GitHubStatsSection";
+import { StatsContentSkeleton } from "@/UI/Skeletons/StatsSkeleton";
 
 export interface PublicSiteAnalytics {
   range: string;
@@ -32,26 +33,6 @@ interface PublicStatsPayload {
   siteOffline?: boolean;
 }
 
-function StatsSkeleton() {
-  return (
-    <div aria-busy="true" className="space-y-5">
-      <div className="grid grid-cols-2 gap-3 min-[768px]:grid-cols-5">
-        {Array.from({ length: 5 }).map((_, i) => (
-          <div
-            key={i}
-            className="h-[88px] animate-pulse rounded-[2px] border border-rule bg-paper-card"
-          />
-        ))}
-      </div>
-      <div className="h-[235px] animate-pulse rounded-[2px] border border-rule bg-paper-card" />
-      <div className="grid grid-cols-1 gap-4 min-[861px]:grid-cols-2">
-        <div className="h-[220px] animate-pulse rounded-[2px] border border-rule bg-paper-card" />
-        <div className="h-[220px] animate-pulse rounded-[2px] border border-rule bg-paper-card" />
-      </div>
-    </div>
-  );
-}
-
 export function PublicStatsClient() {
   const [payload, setPayload] = useState<PublicStatsPayload | null>(null);
   const [loading, setLoading] = useState(true);
@@ -69,7 +50,7 @@ export function PublicStatsClient() {
         error?: string;
       };
       if (!res.ok || !json.data) {
-        setError(json.error || "Could not load public stats right now.");
+        setError(json.error || "Could not load site stats right now.");
         return;
       }
       setPayload(json.data);
@@ -90,8 +71,7 @@ export function PublicStatsClient() {
     <div className="relative z-[2] space-y-8">
       <div className="flex flex-wrap items-center justify-between gap-3 border-y border-rule py-3">
         <span className="font-mono text-[0.74rem] text-ink-soft">
-          All-time cookieless analytics — public pages, visitor countries &amp;
-          GitHub stats
+          All-time site visits, visitor countries, and GitHub coding activity
         </span>
         <button
           type="button"
@@ -114,7 +94,7 @@ export function PublicStatsClient() {
       ) : null}
 
       {loading && !data ? (
-        <StatsSkeleton />
+        <StatsContentSkeleton />
       ) : data ? (
         <>
           <div className="grid grid-cols-2 gap-3 min-[768px]:grid-cols-5">
@@ -122,7 +102,7 @@ export function PublicStatsClient() {
               {
                 label: "Pageviews",
                 value: String(data.totalPageviews),
-                sub: "All-time public",
+                sub: "All-time views",
               },
               {
                 label: "Unique Visitors",
@@ -166,7 +146,7 @@ export function PublicStatsClient() {
 
           <div className="grid grid-cols-1 gap-5 min-[861px]:grid-cols-2">
             <RankedMetricCard
-              title="Top Public Pages"
+              title="Popular Pages"
               items={data.topPages.map(({ label, views, visitors }) => ({
                 label,
                 views,

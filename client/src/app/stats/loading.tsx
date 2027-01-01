@@ -1,5 +1,5 @@
-import { ListPageSkeleton } from "@/UI/Skeletons/PortfolioSkeletons";
+import { StatsPageSkeleton } from "@/UI/Skeletons/StatsSkeleton";
 
 export default function StatsLoading() {
-  return <ListPageSkeleton rows={4} />;
+  return <StatsPageSkeleton />;
 }
